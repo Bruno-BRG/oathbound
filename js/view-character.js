@@ -25,16 +25,19 @@
 
   /* ---------- identity ---------- */
   function lineageBox(c) {
-    const her = OB.HERITAGES.find(h => h.key === c.heritage);
-    const up = OB.UPBRINGINGS.find(u => u.key === c.upbringing);
+    const upList = OB.upbringingList();
+    const originOnly = OB.term('heritage') === 'Origin';
+    const her = OB.heritageList().find(h => h.key === c.heritage);
+    const up = upList.find(u => u.key === c.upbringing);
     if (!her && !up) {
-      return `<p class="muted small lineage-empty">Choose a ${E(OB.term('heritage').toLowerCase())} and ${E(OB.term('upbringing').toLowerCase())} above to display their abilities.</p>`;
+      const what = upList.length ? `${E(OB.term('heritage').toLowerCase())} and ${E(OB.term('upbringing').toLowerCase())}` : E(OB.term('heritage').toLowerCase());
+      return `<p class="muted small lineage-empty">Choose your ${what} above to display the abilities.</p>`;
     }
     return `<div class="lineage-box">
       ${her ? `<div class="lin-group">
         <div class="lin-h"><span>${E(OB.term('heritage'))} — ${E(her.key)}</span><span class="muted small"><em>${E(her.tags)}</em></span></div>
-        <div class="lin-item"><span class="lin-k">Starting ability</span><div><strong>${E(her.ability[0])}.</strong> ${E(her.ability[1])}</div></div>
-        <div class="lin-item ${c.legacyAwakened ? 'on' : ''}"><span class="lin-k">Legacy ability <span class="lin-tag ${c.legacyAwakened ? 'on' : ''}">${c.legacyAwakened ? 'Awakened' : 'Unlocks on Ascend'}</span></span><div><strong>${E(her.legacy[0])}.</strong> ${E(her.legacy[1])}</div></div>
+        <div class="lin-item"><span class="lin-k">${her.abilityLabel || (originOnly ? 'Talent' : 'Starting ability')}</span><div><strong>${E(her.ability[0])}.</strong> ${E(her.ability[1])}</div></div>${her.text ? `<div class="lin-item"><span class="lin-k">Note</span><div>${E(her.text)}</div></div>` : ''}
+        ${her.legacy ? `<div class="lin-item ${c.legacyAwakened ? 'on' : ''}"><span class="lin-k">${her.legacyLabel || (originOnly ? 'Deep talent' : 'Legacy ability')} <span class="lin-tag ${c.legacyAwakened ? 'on' : ''}">${c.legacyAwakened ? 'Awakened' : 'Unlocks on Ascend'}</span></span><div><strong>${E(her.legacy[0])}.</strong> ${E(her.legacy[1])}</div></div>` : ''}
       </div>` : ''}
       ${up ? `<div class="lin-group">
         <div class="lin-h"><span>${E(OB.term('upbringing'))} — ${E(up.key)}</span><span class="muted small"><em>${E(up.tags)}</em></span></div>
@@ -52,12 +55,12 @@
         <label class="fl">Pronouns${F.text('pronouns', c.pronouns, { ph: 'Pronouns', label: 'Pronouns' })}</label>
       </div>
       <div class="r2">
-        <label class="fl" title="A heroic title, nickname, or family name (see Family Names & Epithets in Oracles)">Epithet (title / surname)${F.text('epithet', c.epithet, { ph: 'e.g. the Wanderer, Oathkeeper, Blackwood', label: 'Epithet or title' })}</label>
+        <label class="fl" title="A heroic title, nickname, or family name (see Family Names and Titles in Oracles)">Epithet (title / surname)${F.text('epithet', c.epithet, { ph: 'e.g. the Wanderer, Oathkeeper, Blackwood', label: 'Epithet or title' })}</label>
         <label class="fl">Concept${F.text('concept', c.concept, { ph: 'History, hopes, flaws', label: 'Concept' })}</label>
       </div>
       <div class="chars" role="group" aria-label="Characteristics">
-        <label class="fl">${E(OB.term('heritage'))}${F.sel('heritage', c.heritage, OB.HERITAGES.map(h => ({ v: h.key, l: h.key + (OB.heritageRole(h.key) !== h.key ? ' · ' + OB.heritageRole(h.key) : '') })), { label: OB.term('heritage') })}</label>
-        <label class="fl">${E(OB.term('upbringing'))}${F.sel('upbringing', c.upbringing, OB.UPBRINGINGS.map(u => ({ v: u.key, l: u.key + (OB.upbringingRole(u.key) !== u.key ? ' · ' + OB.upbringingRole(u.key) : '') })), { label: OB.term('upbringing') })}</label>
+        <label class="fl">${E(OB.term('heritage'))}${F.sel('heritage', c.heritage, OB.heritageList().map(h => ({ v: h.key, l: h.key + (OB.heritageRole(h.key) !== h.key ? ' · ' + OB.heritageRole(h.key) : '') })), { label: OB.term('heritage') })}</label>
+        ${OB.upbringingList().length ? `<label class="fl">${E(OB.term('upbringing'))}${F.sel('upbringing', c.upbringing, OB.upbringingList().map(u => ({ v: u.key, l: u.key + (OB.upbringingRole(u.key) !== u.key ? ' · ' + OB.upbringingRole(u.key) : '') })), { label: OB.term('upbringing') })}</label>` : ''}
         <label class="fl">${E(OB.term('classRole'))}${F.sel('cls', c.cls, OB.CLASSES.map(x => ({ v: x.key, l: x.key + (OB.classRole(x.key) !== x.key ? ' · ' + OB.classRole(x.key) : '') })), { hook: 'class', label: OB.term('classRole') })}</label>
         <label class="fl">Path${F.sel('path', c.path, paths.map(p => ({ v: p, l: p + (cls && OB.pathRole(c.cls, p) !== p ? ' · ' + OB.pathRole(c.cls, p) : '') })), { hook: 'path', blank: cls ? '— choose —' : 'Choose a class first', label: 'Path' })}</label>
       </div>
@@ -217,7 +220,7 @@
     const sorted = OB.STATS.map(s => c.stats[s.key]).sort((a, b) => b - a).join('');
     const bgOath = c.tracks.some(t => t.kind === 'oath' && t.bg);
     const steps = [
-      !!c.concept, !!(c.heritage && c.upbringing), !!(c.cls && c.path), !!c.name,
+      !!c.concept, !!(c.heritage && (c.upbringing || !OB.upbringingList().length)), !!(c.cls && c.path), !!c.name,
       sorted === '32211' || c.ascStats > 0,
       c.health === 5 && c.spirit === 5 && c.supply === 5 && c.focus === OB.maxFocus(c),
       c.momentum === 2 && OB.debCount(c) === 0,

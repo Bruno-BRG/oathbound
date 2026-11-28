@@ -30,7 +30,7 @@
       {
         href: 'output/pdf/Oathbound_Nocturne_Core_Rulebook.pdf',
         title: 'Nocturne Core Rulebook',
-        note: 'Roles, bloodlines, backgrounds, moves and the city of Vesper, 1936. The whole book.'
+        note: 'Roles, origins, moves and the city of Vesper, 1936. The whole book.'
       },
       {
         href: 'output/pdf/Nocturne_Oathbound_Reference.pdf',

@@ -17,7 +17,7 @@
       ${table(['Stat', 'Meaning'], OB.STATS.map(s => [s.name, s.desc]))}
       <h4>Campaign setup</h4>
       <ol class="plain">
-        <li><strong>Create your character.</strong> Envision them, choose ${E(OB.term('heritage').toLowerCase())}, ${E(OB.term('upbringing').toLowerCase())}, and ${E(OB.term('classRole').toLowerCase())}, set stats, take assets, and choose a name.</li>
+        <li><strong>Create your character.</strong> Envision them, choose ${E(OB.term('heritage').toLowerCase())}${OB.upbringingList().length ? ', ' + E(OB.term('upbringing').toLowerCase()) : ''}, and ${E(OB.term('classRole').toLowerCase())}, set stats, take assets, and choose a name.</li>
         <li><strong>Create your world.</strong> Use the “Your Truths” exercise on the Campaign tab, or your own setting. ${NOCTURNE() ? 'Choose where the case begins and note the address.' : 'Choose where the story starts and mark it on your map.'}</li>
         <li><strong>Mark background bonds.</strong> Up to three: a home, friends, family, or other loyalties. One tick each.</li>
         <li><strong>Write your background oath.</strong> A sworn quest from your past, ranked extreme or epic. You do not make the <em>Swear an Oath</em> move for it.</li>
@@ -27,7 +27,7 @@
         <li><strong>Take your next steps.</strong> Use the result of the move to decide what happens next. Then play to see what happens.</li>
       </ol>
       <h4>Semi-random setup</h4>
-      <p>To give fate a heavier hand, roll for your best stat and for your ${E(OB.term('heritage').toLowerCase())}, ${E(OB.term('upbringing').toLowerCase())}, and ${E(OB.term('classRole').toLowerCase())}. Roll 1d6 for your path: 1–3 the first path, 4–6 the second. Assign +3 to the result and place +2, +2, +1, +1 on the other stats as you like.</p>
+      <p>To give fate a heavier hand, roll for your best stat and for your ${E(OB.term('heritage').toLowerCase())}${OB.upbringingList().length ? ', ' + E(OB.term('upbringing').toLowerCase()) : ''}, and ${E(OB.term('classRole').toLowerCase())}. Roll 1d6 for your path: 1–3 the first path, 4–6 the second. Assign +3 to the result and place +2, +2, +1, +1 on the other stats as you like.</p>
       <div class="two-tables">
         ${table(['D100', 'Best stat (+3)'], [['1–20', 'Agility: nimble, fast, and precise'], ['21–40', 'Strength: strong, forceful, and enduring'], ['41–60', 'Heart: tough, resilient, and enduring'], ['61–80', 'Presence: willful, courageous, and charming'], ['81–100', 'Insight: smart, perceptive, and wise']])}
         ${table(['D100', NOCTURNE() ? 'Bloodline' : 'Heritage', NOCTURNE() ? 'Background' : 'Upbringing', NOCTURNE() ? 'Role' : 'Class'], (() => { let prev = 0; return OB.SEMI.rows.map(r => { const rg = (prev + 1 === r[0] ? r[0] : (prev + 1) + '–' + r[0]); prev = r[0]; return [rg, r[1], r[2] || 'Roll again', r[3] || (r[1] === 'Forgeborn' ? 'Roll again' : 'Roll twice; choose')]; }); })())}
@@ -76,8 +76,9 @@
     const godsNote = g.magicGodsNote || 'Ashkarr is worshipped in secret, and his priests are hunted in most lands. When you play a cleric or guardian, choose a god—or an ideal, a saint, or a lost faith.';
     return `
       <p>${intro}</p>
-      <h4>Sources of magic</h4>
-      ${table(['Source', 'Description'], OB.MAGIC_SOURCES)}
+      <h4>${NOCTURNE() ? 'The five elements' : 'Sources of magic'}</h4>
+      ${table([NOCTURNE() ? 'Element' : 'Source', 'Description'], OB.MAGIC_SOURCES)}
+      ${NOCTURNE() && g.magicCost ? `<p>${OB.md(g.magicCost).replace(/^<p>|<\/p>$/g, '')}</p>` : ''}
       <h4>Spells as assets</h4>
       <p>Your spells are assets. Each spell asset has a name, three abilities, and the word Spell in its type line. You begin with its first ability and upgrade it with experience.</p>
       <ul class="plain">${OB.SPELL_RULES.map(t => `<li>${OB.md(t).replace(/^<p>|<\/p>$/g, '')}</li>`).join('')}</ul>
@@ -131,24 +132,28 @@
 
   function lineage() {
     const g = OB.systemContent().guide || {};
-    const herHead = NOCTURNE() ? [OB.term('heritage'), 'In Vesper', 'Starting ability', 'Legacy'] : ['Heritage', 'Ability', 'Legacy'];
-    const herRows = OB.HERITAGES.map(h => NOCTURNE()
-      ? [`${h.key}<br><small class="muted"><em>${E(h.tags)}</em></small>`, E(OB.heritageRole(h.key)), `<strong>${E(h.ability[0])}.</strong> ${E(h.ability[1])}`, `<strong>${E(h.legacy[0])}.</strong> ${E(h.legacy[1])}`]
-      : [`${h.key}<br><small class="muted"><em>${E(h.tags)}</em></small>`, `<strong>${E(h.ability[0])}.</strong> ${E(h.ability[1])}`, `<strong>${E(h.legacy[0])}.</strong> ${E(h.legacy[1])}`]);
-    const upHead = NOCTURNE() ? [OB.term('upbringing'), 'In Vesper', 'Ability'] : ['Upbringing', 'Ability'];
-    const upRows = OB.UPBRINGINGS.map(u => NOCTURNE()
-      ? [`${u.key}<br><small class="muted"><em>${E(u.tags)}</em></small>`, E(OB.upbringingRole(u.key)), `<strong>${E(u.ability[0])}.</strong> ${E(u.ability[1])}`]
-      : [`${u.key}<br><small class="muted"><em>${E(u.tags)}</em></small>`, `<strong>${E(u.ability[0])}.</strong> ${E(u.ability[1])}`]);
+    const herList = OB.heritageList();
+    const upList = OB.upbringingList();
+    const herHead = NOCTURNE() ? ['Origin', 'Talent', 'Deep talent'] : ['Heritage', 'Ability', 'Legacy'];
+    const herRows = herList.map(h => {
+      const name = `${h.key}<br><small class="muted"><em>${E(h.tags)}</em></small>`;
+      const ab = `<strong>${E(h.ability[0])}.</strong> ${E(h.ability[1])}`;
+      const lg = h.legacy ? `<strong>${E(h.legacy[0])}.</strong> ${E(h.legacy[1])}` : '<span class="muted">—</span>';
+      return NOCTURNE() ? [name, ab, lg] : [name, ab, lg];
+    });
+    const upHead = ['Upbringing', 'In Vesper', 'Ability'];
+    const upRows = upList.map(u => [`${u.key}<br><small class="muted"><em>${E(u.tags)}</em></small>`, E(OB.upbringingRole(u.key)), `<strong>${E(u.ability[0])}.</strong> ${E(u.ability[1])}`]);
     const classTable = NOCTURNE()
       ? table(['Role', 'In Vesper', 'Paths', 'Focus', 'Casts with'], OB.CLASSES.map(x => [x.key, E(OB.classRole(x.key)), `${x.paths.map(p => OB.pathRole(x.key, p)).join(', ')}<br><small class="muted">${x.paths.join(', ')}</small>`, '+' + x.focus, x.casts ? OB.cap(x.casts) : '—']))
       : table(['Class', 'Paths', 'Focus', 'Casts with', 'Suggested stats'], OB.CLASSES.map(x => [x.key, x.paths.join(', '), '+' + x.focus, x.casts ? OB.cap(x.casts) : '—', x.suggest]));
     return `
       ${NOCTURNE() ? `<p>${E(g.lineageIntro || '')}</p>` : ''}
       <h4>${E(OB.term('heritage', 'Heritages'))}</h4>
-      <p>Your ${E(OB.term('heritage').toLowerCase())} is your character’s people, blood, or origin. It gives one starting ability now and a <strong>legacy</strong> ability that awakens when you Ascend and choose “Awaken your blood”.</p>
+      <p>${NOCTURNE()
+        ? 'Every agent in Vesper is human. Your <strong>origin</strong> is the trade you came from. It gives one talent now, and the older origins give a <strong>deep talent</strong> that awakens when you Ascend.'
+        : 'Your heritage is your character’s people, blood, or origin. It gives one starting ability now and a <strong>legacy</strong> ability that awakens when you Ascend and choose “Awaken your blood”.'}</p>
       ${table(herHead, herRows)}
-      <h4>${E(OB.term('upbringing', 'Upbringings'))}</h4>
-      ${table(upHead, upRows)}
+      ${upRows.length ? `<h4>${E(OB.term('upbringing', 'Upbringings'))}</h4>${table(upHead, upRows)}` : ''}
       <h4>${E(OB.term('classRole', 'Classes'))}</h4>
       ${classTable}
       <p><strong>Paths and tiers.</strong> A path has three cards: Foundation (tier 1), Specialization (tier 2), and Mastery (tier 3). You begin with one Foundation. Adding a path card costs 3 experience; an upgrade costs 2. Your second path costs 3 experience at any time. At tier 3 or 4, <em>Ascend</em> lets you take the Foundation of another class’s path. Talents and companions are open to every class.</p>
@@ -212,7 +217,7 @@
     ['start', 'Getting started', 'quest', 'Create a character and a case'],
     ['magic', 'The Occult', 'magic', 'Rituals, powers, relics'],
     ['amarin', 'Vesper', 'relationship', 'Districts, travel, and the harbor'],
-    ['lineage', 'Bloodlines and roles', 'suffer', 'Blood, background, role, tiers'],
+    ['lineage', 'Origins and roles', 'suffer', 'Origin, role, tiers'],
     ['credits', 'Credits', 'fate', 'License and setting note']
   ] : BASE_SECTIONS;
 
@@ -221,7 +226,7 @@
     const sectionsList = sections();
     const g = OB.systemContent().guide || {};
     const body = {
-      rulebooks: `<p>${NOCTURNE() ? 'The mechanics source is the Oathbound rulebooks. The Nocturne setting is included in this sheet, in the Vesper, Occult, and Bloodlines sections.' : 'The whole system in PDF, served from this site. Open it online or download a copy to read offline and print.'}</p>
+      rulebooks: `<p>${NOCTURNE() ? 'The mechanics source is the Oathbound rulebooks. The Nocturne setting is included in this sheet, in the Vesper, Occult, and Origins sections.' : 'The whole system in PDF, served from this site. Open it online or download a copy to read offline and print.'}</p>
         ${OB.rulebookLinks()}
         <ul class="plain"><li><strong>Core Rulebook</strong> — ${NOCTURNE() ? 'the shared mechanics: classes, paths, heritages, upbringings, moves, and the original setting.' : 'classes, paths, heritages, upbringings, moves and the Amarin setting.'}</li>
         <li><strong>Waystone Reference</strong> — ${NOCTURNE() ? 'the mechanical oracle structures, foes, and turning points the Nocturne tables adapt.' : 'oracle tables, foes, turning points and setting notes.'}</li></ul>

@@ -8,7 +8,7 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const WIDE = () => window.matchMedia('(min-width: 1024px)').matches;
 
-  OB.BUILD = '2026-11-28.nt2';
+  OB.BUILD = '2026-11-28.nt3';
   const TABS = [
     ['campaign', 'Campaign'], ['character', null], ['challenges', 'Challenges'], ['guide', 'Guide']
   ];
@@ -162,7 +162,7 @@
           <label class="opt"><input type="checkbox" value="stat"><span><strong>Hone your gifts.</strong> Add +1 to a stat (max +4).
             <select id="as-stat">${OB.STATS.map(s => `<option value="${s.key}" ${c.stats[s.key] >= 4 ? 'disabled' : ''}>${s.name} (${OB.sgn(c.stats[s.key])})</option>`).join('')}</select></span></label>
           <label class="opt"><input type="checkbox" value="focus" ${OB.maxFocus(c) >= 6 ? 'disabled' : ''}><span><strong>Deepen your power.</strong> Add +1 to your max focus (max +6). Now ${OB.sgn(OB.maxFocus(c))}.</span></label>
-          <label class="opt"><input type="checkbox" value="blood" ${c.legacyAwakened ? 'disabled' : ''}><span><strong>Awaken your blood.</strong> Gain the legacy ability of your heritage.</span></label>
+          <label class="opt"><input type="checkbox" value="blood" ${c.legacyAwakened ? 'disabled' : ''}><span><strong>${OB.term('heritage') === 'Origin' ? 'Awaken what the city left in you.' : 'Awaken your blood.'}</strong> Gain the ${OB.term('heritage') === 'Origin' ? 'deep talent' : 'legacy ability'} of your ${OB.term('heritage').toLowerCase()}.</span></label>
           <label class="opt"><input type="checkbox" value="craft"><span><strong>Master your craft.</strong> Upgrade an asset without spending experience.</span></label>
           <label class="opt"><input type="checkbox" value="path" ${next < 3 ? 'disabled' : ''}><span><strong>Walk a new path</strong> (tier 3 or 4 only). Gain the Foundation card of a path of another class.
             <select id="as-cls">${OB.CLASSES.map(x => `<option>${x.key}</option>`).join('')}</select> <select id="as-path"></select></span></label>
@@ -481,7 +481,7 @@
     burnMomentum() { const c = OB.char(); c.momentum = OB.momentumReset(c); OB.save(); OB.toast('Momentum burned. It is now ' + OB.sgn(c.momentum) + '.'); OB.refresh(); },
     stat(el) { const c = OB.char(); const k = el.dataset.k; c.stats[k] = OB.clamp(c.stats[k] + (+el.dataset.d), 0, 4); OB.save(); OB.refresh(); },
     xp(el) { const c = OB.char(); const k = el.dataset.k; c[k] = Math.max(0, c[k] + (+el.dataset.d)); OB.save(); OB.refresh(); },
-    semiRandom() { OB.confirm(`This replaces your stats, ${OB.term('heritage').toLowerCase()}, ${OB.term('upbringing').toLowerCase()}, ${OB.term('classRole').toLowerCase()}, path, and cards. Your notes stay. Continue?`, 'Roll it', () => { OB.semiRandom(); OB.refresh(); }); },
+    semiRandom() { OB.confirm(`This replaces your stats, ${OB.term('heritage').toLowerCase()}${OB.upbringingList().length ? ', ' + OB.term('upbringing').toLowerCase() : ''}, ${OB.term('classRole').toLowerCase()}, path, and cards. Your notes stay. Continue?`, 'Roll it', () => { OB.semiRandom(); OB.refresh(); }); },
     newBgOath() { trackModal('oath', { title: 'Background oath', ranks: ['extreme', 'epic'], rank: 'extreme', bg: true }); },
     portrait() { $('#portrait-in').click(); },
     portraitDel() { OB.char().portrait = ''; OB.save(); OB.refresh(); },

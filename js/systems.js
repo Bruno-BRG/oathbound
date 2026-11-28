@@ -84,8 +84,8 @@
       defaultSystem: false,
       description: 'Oathbound: Nocturne — a Lovecraftian noir character sheet set in Vesper, 1936. Same rules, a darker city, new truths, oracles, and foes.',
       terms: {
-        heritage: 'Bloodline',
-        upbringing: 'Background',
+        heritage: 'Origin',
+        upbringing: 'Upbringing',
         classRole: 'Role',
         region: 'District',
         regions: 'Districts',
@@ -152,6 +152,14 @@
 
   OB.classRole = key => (OB.systemContent().classRoles || {})[key] || key;
   OB.heritageRole = key => (OB.systemContent().heritageRoles || {})[key] || key;
+  /* Waystone uses 13 heritages and 6 upbringings. Nocturne replaces both with a
+     single list of human origins, so the second axis is simply empty. */
+  OB.heritageList = function () { return OB.systemContent().origins || BASE.HERITAGES || []; };
+  OB.upbringingList = function () {
+    const pack = OB.systemContent();
+    if (pack.origins) return pack.upbringings || [];
+    return BASE.UPBRINGINGS || [];
+  };
   OB.upbringingRole = key => (OB.systemContent().upbringingRoles || {})[key] || key;
   OB.pathRole = (cls, path) => {
     const roles = (OB.systemContent().pathRoles || {})[cls] || {};

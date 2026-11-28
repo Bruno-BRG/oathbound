@@ -20,25 +20,26 @@ IMG = os.path.join(ROOT, 'output', 'nocturne-images')
 PDF = os.path.join(ROOT, 'output', 'pdf')
 BASE = os.path.join(ROOT, 'tmp', 'nocturne-base')  # text-complete PDFs without the new art (xrefs below refer to these)
 
-# (pdf, file, xref in that pdf, target aspect ratio w/h)
+# (pdf, file, 1-based page whose largest image is replaced, target aspect ratio w/h)
+# Pages, not xrefs: every rebuild renumbers objects, and the page is what the art belongs to.
 PORTRAIT = 1654 / 2139
 TARGETS = [
-    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'core-cover', 56, PORTRAIT),
-    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'ch1-basics', 57, PORTRAIT),
-    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'ch2-character', 58, PORTRAIT),
-    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'ch3-bloodline', 59, PORTRAIT),
-    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'ch4-moves', 60, PORTRAIT),
-    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'ch5-magic', 61, PORTRAIT),
-    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'ch6-world', 62, PORTRAIT),
-    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'ch7-foes', 63, PORTRAIT),
-    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'ch8-oracles', 64, PORTRAIT),
-    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'ch9-gameplay', 51, PORTRAIT),
-    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'appA-assets', 54, PORTRAIT),
-    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'appB-sheets', 55, PORTRAIT),
-    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'vesper-map', 417, 1491 / 1055),
-    ('Nocturne_Oathbound_Reference.pdf', 'ref-cover', 318, 1700 / 2200),
-    ('Nocturne_Oathbound_Reference.pdf', 'ref-back', 59, 1700 / 2200),
-    ('Nocturne_Oathbound_Reference.pdf', 'vesper-map', 74, 1491 / 1055),
+    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'core-cover', 1, PORTRAIT),
+    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'ch1-basics', 4, PORTRAIT),
+    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'ch2-character', 16, PORTRAIT),
+    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'ch3-bloodline', 24, PORTRAIT),
+    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'ch4-moves', 35, PORTRAIT),
+    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'ch5-magic', 64, PORTRAIT),
+    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'ch6-world', 69, PORTRAIT),
+    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'ch7-foes', 77, PORTRAIT),
+    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'ch8-oracles', 89, PORTRAIT),
+    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'ch9-gameplay', 113, PORTRAIT),
+    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'appA-assets', 137, PORTRAIT),
+    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'appB-sheets', 157, PORTRAIT),
+    ('Oathbound_Nocturne_Core_Rulebook.pdf', 'vesper-map', 71, 1491 / 1055),
+    ('Nocturne_Oathbound_Reference.pdf', 'ref-cover', 1, 1700 / 2200),
+    ('Nocturne_Oathbound_Reference.pdf', 'ref-back', 33, 1700 / 2200),
+    ('Nocturne_Oathbound_Reference.pdf', 'vesper-map', 6, 1491 / 1055),
 ]
 
 
@@ -71,20 +72,26 @@ def main():
     if '--only' in sys.argv:
         only = set(sys.argv[sys.argv.index('--only') + 1].split(','))
     by_pdf = {}
-    for pdf, name, xref, ratio in TARGETS:
+    for pdf, name, page, ratio in TARGETS:
         if only and name not in only:
             continue
-        by_pdf.setdefault(pdf, []).append((name, xref, ratio))
+        by_pdf.setdefault(pdf, []).append((name, page, ratio))
     for pdf, items in by_pdf.items():
         path = os.path.join(PDF, pdf)
         doc = p.open(os.path.join(BASE, pdf))
         done = 0
-        for name, xref, ratio in items:
+        for name, pageno, ratio in items:
             src = find(name)
             if not src:
                 print('missing', name)
                 continue
-            first = next(pg for pg in doc if any(i[0] == xref for i in pg.get_images(full=True)))
+            first = doc[pageno - 1]
+            imgs = first.get_images(full=True)
+            if not imgs:
+                print('no image on page', pageno, name)
+                continue
+            xref = max(imgs, key=lambda i: first.get_image_bbox(i).width
+                       * first.get_image_bbox(i).height)[0]
             first.replace_image(xref, stream=prepared(src, ratio))
             done += 1
             print('replaced', name, 'in', pdf)

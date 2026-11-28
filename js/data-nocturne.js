@@ -138,13 +138,13 @@
   };
 
   pack.foes = [
-    { kind: 'The City', list: [['Common Thug','troublesome'],['Bagman','troublesome'],['Corrupt Cop','dangerous'],['Racketeer','dangerous'],['Private Army','formidable'],['Hitman','formidable'],['Crime Boss','extreme']] },
-    { kind: 'The Damned', list: [['Drowned Sailor','troublesome'],['Pale Tenant','dangerous'],['Séance Ghost','dangerous'],['Ghoul','dangerous'],['Hollow Saint','formidable'],['Dream Stalker','formidable'],['Revenant','extreme']] },
-    { kind: 'The Congregation', list: [['Acolyte','troublesome'],['Whisperer','dangerous'],['Medium','dangerous'],['Masked Dancer','formidable'],['Cult Priest','formidable'],['Summoner','extreme'],['Herald of the Choir','epic']] },
-    { kind: 'The Deep', list: [['Barnacle Hound','dangerous'],['Tidal Servant','dangerous'],['Hybrid','formidable'],['Deep One','formidable'],['Reef Horror','extreme'],['The Drowned Mother','epic']] },
-    { kind: 'The Unnatural', list: [['Rat Swarm','troublesome'],['Fungus Bloom','dangerous'],['Mimic','dangerous'],['Static Phantom','formidable'],['Flesh Sculpture','formidable'],['The Choir','extreme'],['The Guest','extreme'],['The Building','epic']] },
-    { kind: 'The Beyond', list: [['Moth Child','troublesome'],['Night Cabbie','dangerous'],['Pale Gardener','dangerous'],['The Tall Woman','formidable'],['Lens Walker','formidable'],['Star-Spawn','formidable'],['The Stair Dweller','extreme']] },
-    { kind: 'The Named', list: [['The Page Boy','dangerous'],['The Man in the Rain','formidable'],['The Laughing Surgeon','formidable'],['The Widow of Glass','extreme'],['The Lamb','extreme'],['The Conductor','extreme'],['The Colossus Beneath','epic']] }
+    { kind: 'The City', list: [['Common Thug','troublesome'],['Bagman','troublesome'],['Corrupt Cop','dangerous'],['Racketeer','dangerous'],['Union Enforcer','dangerous'],['Private Army','formidable'],['Hitman','formidable'],['Crime Boss','extreme']] },
+    { kind: 'The Damned', list: [['Drowned Sailor','troublesome'],['Milk-Tooth','troublesome'],['Pale Tenant','dangerous'],['Séance Ghost','dangerous'],['Ghoul','dangerous'],['The Wet Man','formidable'],['Hollow Saint','formidable'],['Dream Stalker','formidable'],['Revenant','extreme']] },
+    { kind: 'The Congregation', list: [['Acolyte','troublesome'],['Choirboy','troublesome'],['Whisperer','dangerous'],['Medium','dangerous'],['Masked Dancer','formidable'],['Cult Priest','formidable'],['Summoner','extreme'],['Herald of the Choir','epic']] },
+    { kind: 'The Deep', list: [['Barnacle Hound','dangerous'],['Tidal Servant','dangerous'],['Bog Body','dangerous'],['Hybrid','formidable'],['Deep One','formidable'],['Barnacle Saint','formidable'],['Reef Horror','extreme'],['The Drowned Mother','epic']] },
+    { kind: 'The Unnatural', list: [['Rat Swarm','troublesome'],['Fungus Bloom','dangerous'],['Mimic','dangerous'],['Room Nine','dangerous'],['Static Phantom','formidable'],['Flesh Sculpture','formidable'],['The Choir','extreme'],['The Guest','extreme'],['The Building','epic']] },
+    { kind: 'The Beyond', list: [['Moth Child','troublesome'],['Night Cabbie','dangerous'],['Pale Gardener','dangerous'],['The Tall Woman','formidable'],['Lens Walker','formidable'],['Star-Spawn','formidable'],['The Stair Dweller','extreme'],['The Nine-Fingered Man','extreme']] },
+    { kind: 'The Named', list: [['The Page Boy','dangerous'],['The Bell-Ringer','formidable'],['The Man in the Rain','formidable'],['The Laughing Surgeon','formidable'],['The Cartographer','extreme'],['The Widow of Glass','extreme'],['The Lamb','extreme'],['The Conductor','extreme'],['The Colossus Beneath','epic']] }
   ];
   pack.foesNote = 'sample foes from Vesper, by kind and rank.';
 
@@ -157,12 +157,11 @@
   ];
 
   pack.magicSources = [
-    ['Learned occultism', 'Archives, grimoires, university basements. Scholars use it. Precise and broad, but slow to master. (Thaumaturge, Clairvoyant)'],
-    ['Blood magic', 'Born in the medium, or inherited from a bloodline that should have ended. Raw, emotional, and hungry. (Storm-Touched, Changeling)'],
-    ['Faith magic', 'Saints, old churches, and promises made in fear. Priests and guardians receive it. A gift, and gifts can be withdrawn. (Lumen, Undertaker, Penitent)'],
-    ['Hedge magic', 'Roots, weather, estuary charms, and the old bargains of the marsh. Druids and some rangers know it. (Skinwalker, Rootbound, Handler)'],
-    ['Song magic', 'Jazz, torch songs, and a voice that makes people agree. Bards are its masters. (Torch Singer, Hypnotist)'],
-    ['Pact magic', 'Borrowed from something beneath the harbor or beyond the stars. Warlocks wield it, and they pay. (Infernal Pact, Fairy Pact)']
+    ["Knowledge — the true name of a thing", "Spoken exactly. Occultists study it in books, lodges, and old libraries. It is slow, and it asks for patience before power. (Occultist)"],
+    ["Blood — the body’s memory", "Hunger, heat, and the thing under the skin. Mediums are born to it, and it answers emotion before reason. Feed it and it remembers you. (Medium)"],
+    ["Death — the cold that remains", "Endings, silence, and the debts the dead leave. It offers rest and does not keep the bargain. It asks for patience before faith. (Confessor, Guardian)"],
+    ["Energy — change that will not hold still", "Luck, storms, the fey, and the living city. It is never entirely yours, and it knows when you borrow it. (Entertainer, Naturalist)"],
+    ["Fear — the door that opens from the other side", "Every spell costs the mind before it costs the body, and what it touches remembers. (Pact-bearer)"]
   ];
 
   pack.scopes = [
@@ -183,16 +182,22 @@
   ];
 
   pack.rituals = [
-    ['Bless a tenement’s water against what listens below', 'troublesome'],
-    ['Seal a cellar so the drowned cannot come up', 'dangerous'],
-    ['Call a spirit of the harbor to bargain', 'dangerous'],
-    ['Break a family curse that has lasted three generations', 'formidable'],
-    ['Bind a thing from the Choir to answer three questions', 'formidable'],
-    ['Raise a ward of salt and iron around a block', 'formidable'],
-    ['Open a sealed stair beneath the Brass Quarter', 'extreme'],
-    ['Call back a soul that has just passed', 'extreme'],
-    ['Banish the Herald from its chosen body', 'extreme'],
-    ['Close the door between Vesper and the Drowned Colony', 'epic']
+    ["Blood: Bind a wound with a promise you intend to keep", "troublesome"],
+    ["Blood: Make a fist that does not open until it has struck", "dangerous"],
+    ["Death: Ask the corpse what it saw", "troublesome"],
+    ["Death: Keep a door shut that the dead are pushing on", "dangerous"],
+    ["Knowledge: Read a page that was never printed", "dangerous"],
+    ["Knowledge: Learn the true name of a thing in the room", "formidable"],
+    ["Energy: Start a fire that will not go out in the rain", "troublesome"],
+    ["Energy: Send a current through the whole block", "dangerous"],
+    ["Fear: Wear someone else’s face for an hour", "formidable"],
+    ["Fear: Make a street believe it is empty", "dangerous"],
+    ["Blood: Give a dying man your own hours", "formidable"],
+    ["Death: Bind a spirit to a place until it agrees to leave", "formidable"],
+    ["Knowledge: Open a sealed stair beneath the Brass Quarter", "extreme"],
+    ["Fear: Call back a soul that has just passed", "extreme"],
+    ["Blood: Banish the Herald from its chosen body", "extreme"],
+    ["Know the five elements and their costs", "troublesome"]
   ];
 
   pack.gods = [
@@ -247,7 +252,7 @@
 
   pack.classRoles = {
     Warrior: 'Veteran / Enforcer',
-    Guardian: 'Bodyguard / Guardian',
+    Guardian: 'Bodyguard / Warden',
     Ranger: 'Hunter / Tracker',
     Rogue: 'Fixer / Thief',
     Wizard: 'Occultist / Scholar',
@@ -258,30 +263,28 @@
     Warlock: 'The Bound / Pact-Bearer'
   };
 
-  pack.heritageRoles = {
-    Human: 'Common stock',
-    Elf: 'Old blood',
-    Dwarf: 'Stone line',
-    Halfling: 'The lucky',
-    Gnome: 'Gearwork',
-    Orc: 'Iron line',
-    Goblin: 'Alley folk',
-    Drakkin: 'Ember blood',
-    Faeborn: 'Veil-touched',
-    Giantkin: 'Titan blood',
-    Beastfolk: 'Wild blood',
-    Forgeborn: 'The made',
-    Planetouched: 'The marked'
-  };
-
-  pack.upbringingRoles = {
-    City: 'The blocks',
-    Frontier: 'The county',
-    Wilds: 'The estuary',
-    Road: 'The rails',
-    Cloister: 'The seminary',
-    Deep: 'The undercity'
-  };
+  /* Everyone in Vesper is human. An origin is what you did before the city took you. */
+  pack.origins = [
+    { key: "Beat Cop", tags: "badge, night shift, thin blue line", text: "You walked a beat in a city that does not sleep. You know which doors are watched, which sergeant can be bought, and which calls never make the book. The rain gets into everything, including the evidence.", ability: ["Backup", "When you Compel by showing your badge or calling in a favor from the department, add +1."], legacy: ["Blue Line", "Once per session, produce a writ or a call from upstairs that gets you past a door. On a weak hit, someone remembers."] },
+    { key: "Reporter", tags: "notebook, lens, too many questions", text: "You work for a paper that is dying, or one that should be. You have seen the names the city buries, and you have kept the clippings. Somebody has to write it down before the rain takes it.", ability: ["Press Pass", "When you Gather Information by interviewing, digging through records, or trading a favor with someone who owes the paper, add +1."], legacy: ["The Story Finds You", "When you Swear an Oath to expose a truth, take +2 momentum. If you Forsake Your Oath, suffer -2 spirit."] },
+    { key: "Dockhand", tags: "cranes, cargo, rope-burned hands", text: "You worked the piers until the harbor showed you something in the water. Now you lift what needs lifting and you do not talk about what came up in the nets. The union pays better than the police.", ability: ["Heavy Work", "When you Face Danger +strength to lift, haul, brace, or break, add +1."], legacy: ["Knows the Harbor", "When you Undertake a Journey through the docks or across the water, take +1 momentum on a hit."] },
+    { key: "Séance Medium", tags: "candles, a table, the other side", text: "You sit with the grieving and let something else use your voice. Sometimes it is the dead. Sometimes it is only the weather. The difference stopped mattering to you years ago.", ability: ["Open Table", "When you Perform a Ritual to speak with the dead, add +1."], legacy: ["Borrowed Mouth", "Once per scene, spend 1 focus to ask a spirit one question. It answers truthfully, and it remembers you."] },
+    { key: "Backroom Doctor", tags: "morphine, stitches, no names", text: "You lost your licence, or you never had one. You fix what the hospitals send home to die: bullet wounds, bad births, and things that should not be inside a body. You take cash and you take secrets.", ability: ["Patch Job", "When you Heal in a hurry with poor tools, add +1. On a weak hit, mark 1 spirit. The pain has to go somewhere."], legacy: ["Hands That Do Not Shake", "When you Endure Stress from a wound, a corpse, or a thing on the table, suffer 1 less."] },
+    { key: "Jazz Musician", tags: "smoke, brass, a borrowed soul", text: "You play the rooms where the city forgets itself. The music is good, and the music is not entirely yours. Some nights the band plays a song none of you rehearsed, and the crowd knows every word.", ability: ["House Song", "When you Compel through music, add +1."], legacy: ["The Note Between", "Spend 1 focus to plant a memory in the room. On a weak hit, it happened to you instead."] },
+    { key: "Bootlegger", tags: "crates, tunnels, fast cars", text: "You move what the law says should not move. You know the back roads, the paid-off cops, and the one stretch of tunnel that floods at high tide. Everyone drinks; you just get paid for it.", ability: ["Back Roads", "When you Face Danger to flee, hide a load, or lose a tail in a car, add +1."], legacy: ["Nobody Saw Nothing", "When you Secure an Advantage with a bribe or a quiet word, take +2 momentum instead of +1."] },
+    { key: "University Clerk", tags: "archives, dust, catalogues", text: "You keep the records of a university that would rather not know what is in them. You have found three sets of the same file, and one of them was written before the file existed.", ability: ["Card Catalogue", "When you Gather Information in an archive, a library, or a registry, add +1."], legacy: ["Everything Is Filed", "Once per session, declare that a record you need exists, and produce it. On a weak hit, someone else has read it."] },
+    { key: "Priest of the Old Rite", tags: "incense, confession, last rites", text: "You serve a parish that still burns candles for something older than its saint. You have buried people the city says are still alive, and you have heard confessions from things with no mouths.", ability: ["Last Rites", "When you Heal or comfort the dying, add +1."], legacy: ["The Door Is Open", "Once per scene, when a spirit or an entity turns on you, you may offer it a rite instead of a fight. Roll +heart. On a hit it pauses; on a strong hit it leaves."] },
+    { key: "Private Eye", tags: "a trench coat, a camera, divorce cases", text: "You take the cases the police will not write down. Missing husbands, missing weeks, and the occasional door that is not there next time you look. You have a licence, a bottle, and a very short list of people you trust.", ability: ["Follow the Money", "When you Gather Information by tailing someone or tracing a payment, add +1."], legacy: ["I Have Seen Worse", "When you Face Desolation or Endure Stress after seeing something impossible, add +1."] },
+    { key: "Heir of Old Money", tags: "a name, a trust, a family curse", text: "Your family built half of Vesper and buried the receipts. The house is cold, the portraits follow you, and the money comes with terms you were not told. You are the last of the line, or the first to notice.", ability: ["The Name Opens Doors", "When you Compel using your family name, add +1. On a weak hit, the city remembers what your family did."], legacy: ["Old Debts", "Spend 2 focus to call in a favor from a family that owes yours. It will be paid, and it will be remembered."] },
+    { key: "Ward Nurse", tags: "asylum corridors, keys, quiet", text: "You work the night rounds at Hillcrest, or one of the wards the city does not list. You know which doors stay locked from the inside and which patients were never admitted. You keep the keys on your belt.", ability: ["Night Round", "When you Face Danger or Gather Information in a hospital, an asylum, or a sickroom after dark, add +1."], legacy: ["They Trust Me", "When you Compel a patient or a member of staff to break a rule, add +1 and take +1 momentum on a hit."] },
+    { key: "Ex-Soldier", tags: "trenches, scars, orders nobody rescinded", text: "The war ended and nobody told you. You still stand watch, still count exits, and still flinch at the sound of rain on tin. You came home to a city that had moved on without you, and you are not sure it was the same city.", ability: ["Cover Fire", "When you Clash to protect an ally or hold a position, add +1."], legacy: ["Still Standing", "Once per fight, when you would mark wounded, you may mark 2 stress instead."] },
+    { key: "Lamplighter", tags: "tallow, ladders, the hour before dawn", text: "You climb the poles at dusk and put the city to bed. You know which lamps go out on their own, and which ones lean toward the water when there is no wind.", ability: ["The Hour Before Dawn", "When you Face Danger or Gather Information on a street after midnight, add +1."] },
+    { key: "Ferryman", tags: "oars, fares, the far bank", text: "You carry people across water they should not be crossing. Some of them pay in coin, some in names, and one of them has been on your boat every night for eleven years.", ability: ["The Far Bank", "When you Undertake a Journey across water, add +1. On a strong hit, take +1 momentum."] },
+    { key: "Gravedigger", tags: "a spade, clay, a quiet trade", text: "You open the ground and you close it again. You know which graves were filled twice, which plots are older than the cemetery, and which coffins the soil refuses to keep.", ability: ["Six Feet", "When you bury someone, bless a grave, or search one, add +1. You always notice an opened grave."] },
+    { key: "Union Organizer", tags: "a megaphone, meetings, a long list of names", text: "You get people to stand in the rain for a wage. The bosses have your file, the police have your photograph, and the workers have your number. You have never lost a vote you could count.", ability: ["The Room Turns", "When you Compel a crowd of workers, tenants, or strikers, add +1."] },
+    { key: "Bookbinder", tags: "glue, thread, forbidden margins", text: "You repair what people bring you, and you read what they think you will not. Half your trade is Bibles and ledgers. The other half does not have a title page, and it does not want one.", ability: ["Bindings", "When you Secure an Advantage by repairing, hiding, or unmaking a book, add +1. On a strong hit, take +1 momentum."] },
+    { key: "Cab Driver", tags: "a meter, a mirror, every street at three in the morning", text: "You drive the hours nobody else wants. You have taken fares to addresses that do not exist and back again. You keep the meter running, because the meter is the only thing that makes sense.", ability: ["The Long Way", "When you Face Danger or Gather Information from behind the wheel, add +1, and you know a route nobody else uses."] }
+  ];
 
   pack.pathRoles = {
     Warrior: { Champion: 'The Ace', Warlord: 'The Boss' },
@@ -302,16 +305,17 @@
     worldIntro: 'Vesper is a city of three million people, one river, and a harbor that the surveys keep measuring wrong. It is 1936. The Depression is still here, the war in Europe is a rumor, and the rain has not stopped since Tuesday. Every case begins with something ordinary: a missing husband, a bad debt, a song on the radio. Then the ordinary thing opens a door.',
     worldTravel: 'Travel in Vesper is measured in risk, not miles. A streetcar across town can be a dangerous journey in a storm. The Undercity is always a rank higher than the map suggests. The Estuary is another world with its own tides, and the Drowned Colony is a journey the living are not meant to make twice.',
     worldNote: 'Use the same Oathbound rules and moves. The city is the only thing that changes.',
-    magicIntro: 'The occult in Vesper is not hidden. It is licensed, taxed, and denied in the newspapers. The Church keeps a file. The university keeps a basement. The Harbor Commission keeps a ledger. Magic works, and it always sends a bill.',
+    magicIntro: 'The occult in Vesper is not hidden. It is licensed, taxed, and denied in the newspapers. The Church keeps a file. The university keeps a basement. The Harbor Commission keeps a ledger. Magic works, and it always sends a bill. There is no wizard blood and no chosen people: the occult is a trade anyone can learn and nobody survives unchanged. Every rite belongs to one of five elements, and every element is paid for out of the same purse — your mind.',
+    magicCost: 'Magic costs the mind. Casting spends focus; when a spell misses or a ritual fails, the price comes due as stress, as a mark on your sheet, and as a thing you cannot unsee. **Blood** also takes health, because the body answers. The other four take nerve: each backlash is one step closer to the edge, and the edge does not show on any map.',
     magicGodsNote: 'The powers below are not a pantheon in the ordinary sense. They are names people give to things that have names of their own. Choose one, an ideal, a saint, or a thing you refuse to name.',
-    lineageIntro: 'Bloodlines, backgrounds, and roles work exactly as written in Oathbound. In Vesper, a warrior is a veteran or an enforcer; a wizard is an occultist with a library card and a bad landlord; an elf is old blood with a family name that opens doors and closes others. The mechanics stay; the wardrobe changes.',
+    lineageIntro: "Every agent in Vesper is human. What separates them is **origin**: the trade they came from, the people they still owe, and the thing the city already took from them. Your origin gives you one talent now, and the thirteen older origins give a **deep talent** that awakens when you Ascend and choose to awaken what the city left in you.",
     creditsNote: 'Nocturne is an original Lovecraftian-noir setting layer created for this sheet. It draws on the public-domain mood of weird fiction and 1930s noir. No text from H. P. Lovecraft is reproduced here. Oathbound remains by Bruno Rocha Guimarães, based on Ironsworn by Shawn Tomkin, CC BY-NC-SA 4.0.',
     systemNote: 'The rules are shared. The truths, districts, oracles, foes, powers, and look belong to the selected system.'
   };
 
   pack.creationSteps = [
     ['Envision your character.', 'Think about their history, their hopes, and their flaws.'],
-    ['Choose one bloodline and a background.', 'Record the starting and legacy abilities under your bloodline.'],
+    ['Choose one origin.', 'Record its talent, and if it has one, its deep talent.'],
     ['Choose a role and one of its two paths.', 'Take the role card and the Foundation card of the path. Note your max focus.'],
     ['Choose a name.', ''],
     ['Set your stats.', 'Arrange +3, +2, +2, +1, +1 across agility, strength, heart, presence, and insight, in any order.'],

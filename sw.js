@@ -1,7 +1,7 @@
 /* Oathbound service worker: offline app shell.
    Keep VERSION equal to OB.BUILD in js/app.js. Change both on every release. */
-const VERSION = 'ob-2026-11-28.nt2';
-const ASSETS = '?v=2026-11-28.nt2';
+const VERSION = 'ob-2026-11-28.nt3';
+const ASSETS = '?v=2026-11-28.nt3';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/data.js', 'js/assets-data.js', 'js/data-nocturne.js', 'js/data-nocturne-oracles.js', 'js/systems.js',
