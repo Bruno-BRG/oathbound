@@ -41,6 +41,19 @@
     </article>`;
   }
 
+  function systemCard() {
+    const s = OB.system();
+    return `<section class="card system-card sys-${s.id}">
+      <div class="system-card-h">
+        <span class="system-sigil">${OB.icon(s.icon)}</span>
+        <div class="system-card-t"><span class="system-kicker">Current system</span><h3>Oathbound <b>${E(s.subtitle)}</b></h3><span class="muted small">${E(s.genre)} · ${E(s.tagline)}</span></div>
+        <button type="button" class="btn sm" data-act="systemPicker">Change</button>
+      </div>
+      <p class="system-card-d">${E(s.blurb)}</p>
+      <div class="system-card-tags">${s.tags.map(t => `<span>${E(t)}</span>`).join('')}</div>
+    </section>`;
+  }
+
   OB.v.campaign = function () {
     const c = OB.char();
     c.truths = c.truths || {};
@@ -48,6 +61,7 @@
     return `<section class="card camp-name">
         <label class="fl">Campaign name${F.text('campaignName', c.campaignName, { ph: 'New Campaign - ' + (c.name || 'Name'), cls: 'big-in', label: 'Campaign name' })}</label>
       </section>
+      ${systemCard()}
       ${OB.band('truths', 'Your truths', `<span class="muted small">Pick one, write your own, or roll.</span>`,
         `<div class="truth-grid">${OB.TRUTHS.map(t => truthCard(t, c.truths)).join('')}</div>`)}
       ${OB.band('factions', 'Factions', OB.bandBtn('addFaction', '', 'New faction'),

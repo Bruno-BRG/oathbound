@@ -8,7 +8,7 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const WIDE = () => window.matchMedia('(min-width: 1024px)').matches;
 
-  OB.BUILD = '2026-11-27.hf6';
+  OB.BUILD = '2026-11-28.nt2';
   const TABS = [
     ['campaign', 'Campaign'], ['character', null], ['challenges', 'Challenges'], ['guide', 'Guide']
   ];
@@ -55,10 +55,11 @@
     const item = (act, icon, label) => `<button type="button" class="mitem" data-act="${act}">${OB.icon(icon)}<span>${label}</span></button>`;
     put($('#menu-body'), `
       <div class="mcamps">${d.chars.map(x => `<div class="mrow ${x.id === d.active ? 'on' : ''}">
-          <button type="button" class="mpick" data-act="selectChar" data-id="${x.id}">${E(x.campaignName || 'New Campaign - ' + (x.name || 'Unnamed'))}</button>
+          <button type="button" class="mpick" data-act="selectChar" data-id="${x.id}"><span class="mname">${E(x.campaignName || 'New Campaign - ' + (x.name || 'Unnamed'))}</span><small>${E(OB.systemFor(OB.systemOf(x)).subtitle)} · ${E(OB.systemFor(OB.systemOf(x)).genre)}</small></button>
           <button type="button" class="ib sm" data-act="delChar" data-id="${x.id}" aria-label="Delete campaign">${OB.icon('trash')}</button>
         </div>`).join('')}</div>
       ${item('newChar', 'plus', 'New Campaign')}
+      ${item('systemPicker', 'layers', 'System · ' + OB.system().subtitle)}
       <hr>
       ${item('exportOne', 'download', 'Export Campaign Data')}
       ${item('importFile', 'upload', 'Load Campaign Data')}
@@ -72,7 +73,7 @@
       ${item('dupChar', 'copy', 'Duplicate Campaign')}
       ${item('printSheet', 'print', 'Print Character')}
       <div class="swatches" aria-label="Accent colour">${OB.THEMES.map(t => `<button type="button" class="sw sw-${t[0]}" data-act="theme" data-t="${t[0]}" title="${t[1]}" aria-label="${t[1]} accent"></button>`).join('')}</div>
-      <div class="mfoot"><span id="save-badge"></span><br><b>Build ${OB.BUILD}</b> · ${OB.THEMES.length} themes · 3D dice · moves by type<br>Oathbound by Bruno Rocha Guimarães, based on Ironsworn by Shawn Tomkin. CC BY-NC-SA 4.0.</div>`);
+      <div class="mfoot"><span id="save-badge"></span><br><b>Build ${OB.BUILD}</b> · ${OB.SYSTEM_ORDER.length} systems · ${OB.THEMES.length} accents · 3D dice<br>Oathbound by Bruno Rocha Guimarães, based on Ironsworn by Shawn Tomkin. CC BY-NC-SA 4.0.<br>Nocturne is an original setting layer for this sheet.</div>`);
   }
 
   OB.updateSaveBadge = function () {
@@ -89,6 +90,13 @@
     const keep = a && a.id && a !== document.body ? { id: a.id, s: a.selectionStart, e: a.selectionEnd } : null;
     const y = window.scrollY;
     renderTabs(); renderView(); renderDrawer(); if (OB.ui.menu) renderMenu();
+    const sysBtn = $('.sysname');
+    if (sysBtn) {
+      const sys = OB.system();
+      sysBtn.title = 'Switch system · ' + sys.genre;
+      sysBtn.setAttribute('aria-label', 'Switch system. Current: ' + sys.subtitle);
+      put(sysBtn, `${OB.icon(sys.icon)}<span class="sub">${E(sys.subtitle)}</span>${OB.icon('chevDown', 'chev')}`);
+    }
     put($('#drawer-fab'), OB.icon(OB.ui.drawer ? 'chevRight' : 'chevLeft'));
     document.body.classList.toggle('drawer-open', !!OB.ui.drawer);
     document.body.classList.toggle('dice-open', !!OB.ui.dicePanel);
@@ -178,20 +186,108 @@
     });
   }
 
+  /* ---------- system chooser (Waystone / Nocturne) ---------- */
+  function systemChoiceHtml(selected) {
+    return OB.SYSTEM_ORDER.map(id => {
+      const s = OB.SYSTEMS[id];
+      return `<button type="button" class="sysopt sys-${s.id} ${id === selected ? 'on' : ''}" data-sys="${s.id}" aria-pressed="${id === selected}">
+        <span class="sysopt-k">${E(s.genre)}</span>
+        <span class="sysopt-n">${OB.icon(s.icon)}<span>Oathbound <b>${E(s.subtitle)}</b></span></span>
+        <span class="sysopt-tag">${E(s.tagline)}</span>
+        <span class="sysopt-d">${E(s.blurb)}</span>
+        <span class="sysopt-tags">${s.tags.map(t => `<i>${E(t)}</i>`).join('')}</span>
+        <span class="sysopt-mark" aria-hidden="true">${OB.icon('check')}</span>
+      </button>`;
+    }).join('');
+  }
+  OB.systemChoiceHtml = systemChoiceHtml;
+
+  function bindSystemChoices(m, selected, onChange) {
+    let pick = selected;
+    const sync = () => {
+      m.querySelectorAll('[data-sys]').forEach(b => {
+        const on = b.dataset.sys === pick;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    };
+    m.querySelectorAll('[data-sys]').forEach(b => b.addEventListener('click', () => {
+      pick = b.dataset.sys; sync(); if (onChange) onChange(pick);
+    }));
+    return () => pick;
+  }
+
+  OB.openSystemPicker = function (opts) {
+    opts = opts || {};
+    const current = OB.activeSystemId();
+    const first = !!opts.firstRun;
+    let getPick = () => current;
+    OB.modal({
+      title: first ? 'Choose your Oathbound' : 'Choose a system',
+      ok: first ? 'Enter this world' : 'Use this system',
+      cancel: first ? 'Later' : 'Stay here',
+      html: `<p class="lead">Two settings. One set of rules.</p>
+        <p class="muted">Campaigns keep their own system, so you can run a high-fantasy oath and a rainy occult case in the same browser. Characters, moves, and dice work the same way.</p>
+        <div class="syspick">${systemChoiceHtml(current)}</div>
+        <p class="muted small sys-note"><strong>Nocturne</strong> changes the truths, districts, oracles, foes, powers, and the look of the sheet. Your current notes and tracks are safe.</p>`,
+      onOpen: m => { m.classList.add('sysmodal'); getPick = bindSystemChoices(m, current); },
+      onOk: () => {
+        const id = getPick();
+        if (first) {
+          OB.setSystem(id);
+          OB.toast(`Welcome to ${OB.SYSTEMS[id].subtitle}. Pick a name when you are ready.`);
+        } else if (id !== current) {
+          OB.setSystem(id);
+          OB.toast(`System changed to ${OB.SYSTEMS[id].subtitle}.`);
+        }
+      }
+    });
+  };
+
+  OB.openNewCampaign = function () {
+    const defaultId = OB.activeSystemId();
+    let getPick = () => defaultId;
+    OB.modal({
+      title: 'New campaign',
+      ok: 'Create campaign',
+      html: `<label class="lbl">Campaign name<input type="text" id="nc-name" placeholder="The Drowned Ledger" autocomplete="off"></label>
+        <div class="syspick syspick-compact">${systemChoiceHtml(defaultId)}</div>
+        <p class="muted small">The system sets the world, truths, oracles, foes, and visual theme. You can change it later without losing the campaign.</p>`,
+      onOpen: m => { m.classList.add('sysmodal'); getPick = bindSystemChoices(m, defaultId); },
+      onOk: m => {
+        const id = getPick();
+        const name = ($m('#nc-name', m).value || '').trim() || 'New Campaign';
+        const d = OB.store.data;
+        const c = OB.newChar(id);
+        c.campaignName = name;
+        d.chars.push(c);
+        d.active = c.id;
+        OB.rememberSystem(id);
+        OB.saveNow();
+        setMenu(false);
+        OB.ui.tab = 'character';
+        OB.applySystemChrome();
+        OB.applyTheme(id);
+        OB.refresh();
+        OB.toast(`${OB.SYSTEMS[id].subtitle} campaign created.`);
+      }
+    });
+  };
+
   /* ---------- Add asset: browse the whole catalog, or make a custom one ---------- */
   function catalogItems(kind, c) {
     const out = [];
     const cls = c && c.cls;
     const traditions = cls ? (OB.CLASS_TRADITIONS[cls] || []) : [];
     const extraPathSet = new Set((c && c.extraPaths || []).map(p => p.path));
-    if (kind === 'class') OB.CLASSES.forEach(x => out.push({ v: 'class|' + x.key, label: x.key, ab: OB.CLASS_INFO[x.key].abilities, text: OB.CLASS_INFO[x.key].blurb, block: c.assets.some(a => a.type === 'class' && a.cls === x.key) ? 'Already on your sheet' : '' }));
+    if (kind === 'class') OB.CLASSES.forEach(x => out.push({ v: 'class|' + x.key, label: x.key + (OB.classRole(x.key) !== x.key ? ' · ' + OB.classRole(x.key) : ''), ab: OB.CLASS_INFO[x.key].abilities, text: OB.CLASS_INFO[x.key].blurb, block: c.assets.some(a => a.type === 'class' && a.cls === x.key) ? 'Already on your sheet' : '' }));
     else if (kind === 'path') OB.CLASSES.forEach(x => x.paths.forEach(p => OB.PATH_TIERS.forEach((t, i) => {
       const k = (OB.PATH_CARDS[p] || [])[i];
       const nm = k && k.name ? k.name : (i === 0 ? (OB.CLASS_INFO[x.key].foundations || {})[p] : '');
       const fits = !!cls && (x.key === cls || extraPathSet.has(p));
       out.push({
         v: `path|${x.key}|${p}|${i}`,
-        label: `${nm ? nm + ' — ' : ''}${x.key} · ${p} · ${t}`,
+        label: `${nm ? nm + ' — ' : ''}${x.key} · ${p}${OB.pathRole(x.key, p) !== p ? ' · ' + OB.pathRole(x.key, p) : ''} · ${t}`,
         ab: k && k.abilities || [],
         text: (k && k.text) || (i === 0 ? (OB.CLASS_INFO[x.key].paths || {})[p] : ''),
         cls: x.key,
@@ -221,7 +317,8 @@
 
   function assetModal() {
     const c = OB.char();
-    const KINDS = [['class', 'Class card'], ['path', 'Path card'], ['talent', 'Talent'], ['companion', 'Companion'], ['spell', 'Spell'], ['artifact', 'Artifact'], ['custom', 'Custom asset']];
+    const classWord = OB.term('classRole');
+    const KINDS = [['class', classWord + ' card'], ['path', 'Path card'], ['talent', 'Talent'], ['companion', 'Companion'], ['spell', 'Spell'], ['artifact', 'Artifact'], ['custom', 'Custom asset']];
     const clsLabel = c.cls || '';
     OB.modal({
       title: 'Add asset',
@@ -233,7 +330,7 @@
         <div data-for="name" hidden><label class="lbl">Name<input type="text" id="am-name" autocomplete="off" placeholder="Name of your own asset"></label></div>
         <p id="am-status" class="muted small" role="status"></p>
         <label class="chk"><input type="checkbox" id="am-xp" checked><span class="box"></span><span id="am-xp-l"></span></label>
-        <p class="muted small">At creation, your class card, one Foundation, and one talent or companion are free. Untick the box for those.</p>`,
+        <p class="muted small">At creation, your ${E(classWord.toLowerCase())} card, one Foundation, and one talent or companion are free. Untick the box for those.</p>`,
       onOpen: m => {
         const renderFilter = t => {
           const fWrap = m.querySelector('[data-for="filter"]');
@@ -334,7 +431,7 @@
           const cls = v.split('|')[1];
           if (c.assets.some(a => a.type === 'class' && a.cls === cls)) { OB.toast('You already have that class card.'); return false; }
           const info = OB.CLASS_INFO[cls];
-          OB.addAsset({ type: 'class', cls, name: cls + ' (class card)', sub: `${Object.keys(info.paths).join(' & ')} paths · max focus +${OB.CLASS[cls].focus}`, text: info.blurb, abilities: info.abilities.map((x, j) => ({ name: x[0], text: x[1], on: j === 0 })) });
+          OB.addAsset({ type: 'class', cls, name: OB.classRole(cls) + ' (' + OB.term('classRole').toLowerCase() + ' card)', sub: `${Object.keys(info.paths).join(' & ')} paths · max focus +${OB.CLASS[cls].focus}`, text: info.blurb, abilities: info.abilities.map((x, j) => ({ name: x[0], text: x[1], on: j === 0 })) });
         } else if (kind === 'path') {
           const [, cls, path, i] = v.split('|');
           if (c.assets.some(a => a.type === 'path' && a.path === path && a.pathIdx === +i)) { OB.toast('You already have that card.'); return false; }
@@ -377,13 +474,14 @@
     palette() { setMenu(false); OB.palette(); },
     search() { OB.palette(); },
     theme(el) { OB.setTheme(el.dataset.t); renderMenu(); },
+    systemPicker() { setMenu(false); OB.openSystemPicker(); },
 
     /* vitals & character */
     setVital(el) { const c = OB.char(); const k = el.dataset.k, v = +el.dataset.v; OB.applyEffects({ [k]: v - c[k] }); OB.refresh(); },
     burnMomentum() { const c = OB.char(); c.momentum = OB.momentumReset(c); OB.save(); OB.toast('Momentum burned. It is now ' + OB.sgn(c.momentum) + '.'); OB.refresh(); },
     stat(el) { const c = OB.char(); const k = el.dataset.k; c.stats[k] = OB.clamp(c.stats[k] + (+el.dataset.d), 0, 4); OB.save(); OB.refresh(); },
     xp(el) { const c = OB.char(); const k = el.dataset.k; c[k] = Math.max(0, c[k] + (+el.dataset.d)); OB.save(); OB.refresh(); },
-    semiRandom() { OB.confirm('This replaces your stats, heritage, upbringing, class, path, and class cards. Your notes stay. Continue?', 'Roll it', () => { OB.semiRandom(); OB.refresh(); }); },
+    semiRandom() { OB.confirm(`This replaces your stats, ${OB.term('heritage').toLowerCase()}, ${OB.term('upbringing').toLowerCase()}, ${OB.term('classRole').toLowerCase()}, path, and cards. Your notes stay. Continue?`, 'Roll it', () => { OB.semiRandom(); OB.refresh(); }); },
     newBgOath() { trackModal('oath', { title: 'Background oath', ranks: ['extreme', 'epic'], rank: 'extreme', bg: true }); },
     portrait() { $('#portrait-in').click(); },
     portraitDel() { OB.char().portrait = ''; OB.save(); OB.refresh(); },
@@ -568,11 +666,12 @@
     pinEntry(el) { const j = OB.char().journal.find(x => x.id === cid(el)); if (!j) return; j.pinned = !j.pinned; OB.save(); OB.refresh(); },
 
     /* campaigns & files */
-    selectChar(el) { OB.store.data.active = el.dataset.id; OB.saveNow(); setMenu(false); OB.refresh(); },
-    newChar() {
-      const d = OB.store.data; const c = OB.newChar(); c.campaignName = 'New Campaign'; d.chars.push(c); d.active = c.id;
-      OB.ui.tab = 'character'; OB.saveNow(); setMenu(false); OB.refresh(); OB.toast('New campaign created.');
+    selectChar(el) {
+      OB.store.data.active = el.dataset.id; OB.saveNow(); setMenu(false);
+      OB.rememberSystem(OB.activeSystemId());
+      OB.applySystemChrome(); OB.applyTheme(); OB.refresh();
     },
+    newChar() { setMenu(false); OB.openNewCampaign(); },
     delChar(el) {
       const d = OB.store.data; const target = el.dataset.id ? d.chars.find(x => x.id === el.dataset.id) : OB.char();
       if (!target) return;
@@ -580,7 +679,7 @@
         d.chars = d.chars.filter(x => x.id !== target.id);
         if (!d.chars.length) d.chars.push(OB.newChar());
         if (!d.chars.some(x => x.id === d.active)) d.active = d.chars[0].id;
-        OB.saveNow(); OB.refresh();
+        OB.saveNow(); OB.rememberSystem(OB.activeSystemId()); OB.applySystemChrome(); OB.applyTheme(); OB.refresh();
       });
     },
     dupChar() { const d = OB.store.data; const c = JSON.parse(JSON.stringify(OB.char())); c.id = OB.uid('c'); c.name = (c.name || 'Unnamed') + ' (copy)'; c.campaignName = (c.campaignName || 'New Campaign') + ' (copy)'; d.chars.push(c); d.active = c.id; OB.saveNow(); OB.refresh(); },
@@ -600,11 +699,12 @@
     importFile() { setMenu(false); $('#file-in').click(); },
     rulebooks() {
       setMenu(false);
+      const nocturne = OB.activeSystemId() === 'nocturne';
       OB.modal({
         title: 'Rulebook PDFs', ok: false,
-        html: `<p class="muted">The system in PDF, straight from this site. Click to open or download.</p>` +
+        html: `<p class="muted">${nocturne ? 'Nocturne in PDF: the core rulebook and the reference, straight from this site. Click to open or download.' : 'The system in PDF, straight from this site. Click to open or download.'}</p>` +
           OB.rulebookLinks().replace(/class="btn sm"/g, 'class="btn"') +
-          '<ul class="plain">' + OB.RULEBOOKS.map(r => `<li><strong>${E(r.title)}</strong> — ${E(r.note)}</li>`).join('') + '</ul>'
+          '<ul class="plain">' + OB.rulebooks().map(r => `<li><strong>${E(r.title)}</strong> — ${E(r.note)}</li>`).join('') + '</ul>'
       });
     },
     printSheet() { setMenu(false); OB.ui.tab = 'character'; OB.refresh(); setTimeout(() => window.print(), 60); }
@@ -620,7 +720,11 @@
     OB.FOES.forEach(g => g.list.forEach(f => items.push({ k: 'Foe', n: f[0], h: f[1] + ' · add to Fights', run: () => OB.addFoe(f[0], f[1]) })));
     [['New vow', () => trackModal('oath')], ['New journey', () => trackModal('journey')], ['Add bond', () => bondModal()],
       ['Add asset', () => assetModal()], ['Roll d100', () => A.rollD100()], ['Export campaign JSON', () => OB.exportData(false)], ['Load campaign JSON', () => $('#file-in').click()],
-      ['New campaign', () => A.newChar()], ['Dice style (3D)', () => OB.dice3d.openSettings()], ['Open journal', () => OB.openDrawer('journal')]].forEach(x => items.push({ k: 'Action', n: x[0], run: x[1] }));
+      ['New campaign', () => A.newChar()], ['Switch system', () => OB.openSystemPicker()], ['Dice style (3D)', () => OB.dice3d.openSettings()], ['Open journal', () => OB.openDrawer('journal')]].forEach(x => items.push({ k: 'Action', n: x[0], run: x[1] }));
+    OB.SYSTEM_ORDER.forEach(id => {
+      const s = OB.SYSTEMS[id];
+      items.push({ k: 'System', n: 'Oathbound: ' + s.subtitle, h: s.genre, run: () => OB.openSystemPicker() });
+    });
     let sel = 0, list = items;
     const close = () => { const m = document.getElementById('modal'); if (m) m.remove(); };
     const draw = m => {
@@ -647,14 +751,16 @@
   };
 
   /* ---------- theme ---------- */
-  OB.THEMES = [['frost', 'Steel'], ['gold', 'Gold'], ['ember', 'Ember'], ['verdant', 'Verdant'], ['arcane', 'Arcane']];
-  OB.applyTheme = function () {
-    let t = 'frost'; try { t = localStorage.getItem('oathbound.theme') || 'frost'; } catch (e) { /* storage blocked */ }
+  OB.THEMES = [['frost', 'Steel'], ['gold', 'Brass'], ['ember', 'Ember'], ['verdant', 'Verdant'], ['moss', 'Verdigris'], ['arcane', 'Arcane']];
+  OB.applyTheme = function (systemId) {
+    const id = OB.systemId(systemId || OB.activeSystemId());
+    const t = OB.systemTheme(id);
     document.documentElement.dataset.theme = t;
+    document.documentElement.dataset.system = id;
   };
   OB.setTheme = function (t) {
     document.documentElement.dataset.theme = t;
-    try { localStorage.setItem('oathbound.theme', t); } catch (e) { /* storage blocked */ }
+    OB.saveSystemTheme(t);
   };
 
   /* ---------- portrait: crop square, shrink, store as data URL ---------- */
@@ -761,7 +867,7 @@
       const go = replace => {
         try {
           const r = OB.importPayload(obj, replace);
-          OB.ui.tab = 'character'; OB.refresh();
+          OB.ui.tab = 'character'; OB.rememberSystem(OB.activeSystemId()); OB.applySystemChrome(); OB.applyTheme(); OB.refresh();
           OB.toast(`Imported ${r.added + r.replaced} campaign${r.added + r.replaced === 1 ? '' : 's'}.`);
         } catch (er) { OB.toast(er.message); }
       };
@@ -778,12 +884,16 @@
   /* ---------- boot ---------- */
   OB.boot = function () {
     OB.load();
+    OB.migrateTheme();
+    OB.rememberSystem(OB.activeSystemId());
+    OB.applySystemChrome();
     OB.applyTheme();
+    const saved = (() => { try { return !!localStorage.getItem('oathbound.sheet.v1'); } catch (e) { return true; } })();
     $('#app').innerHTML = `
       <div class="app">
         <header class="topbar">
           <button type="button" class="ib" data-act="menu" aria-label="Campaigns and data" title="Campaigns and data">${OB.icon('menu')}</button>
-          <div class="ttl"><span class="brand">OATHBOUND</span><span class="bar" aria-hidden="true"></span><span class="sub">Waystone</span></div>
+          <div class="ttl"><span class="brand">OATHBOUND</span><span class="bar" aria-hidden="true"></span><button type="button" class="sysname" data-act="systemPicker" title="Switch system" aria-label="Switch system. Current: ${E(OB.system().subtitle)}">${OB.icon(OB.system().icon)}<span class="sub">${E(OB.system().subtitle)}</span>${OB.icon('chevDown', 'chev')}</button></div>
           <div class="tr">
             <button type="button" class="ib" data-act="toggleDice" title="Dice and roll log" aria-label="Dice">${OB.icon('dice')}</button>
             <button type="button" class="ib" data-act="openDsec" data-s="journal" title="Journal" aria-label="Journal">${OB.icon('listEdit')}</button>
@@ -808,6 +918,7 @@
       <input type="file" id="portrait-in" accept="image/*" hidden>`;
     OB.ui.drawer = WIDE();
     OB.refresh();
+    if (!saved) setTimeout(() => OB.openSystemPicker({ firstRun: true }), 260);
     window.addEventListener('beforeunload', OB.saveNow);
   };
   /* ---------- PWA: install button + offline service worker ---------- */

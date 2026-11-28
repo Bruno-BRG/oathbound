@@ -1,7 +1,7 @@
 {
   "name": "Oathbound Character Sheet",
   "short_name": "Oathbound",
-  "description": "Oathbound character sheet with 3D dice, moves and oracles. Works offline.",
+  "description": "Oathbound character sheet for high-fantasy Waystone and Lovecraftian-noir Nocturne. 3D dice, moves, oracles. Works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

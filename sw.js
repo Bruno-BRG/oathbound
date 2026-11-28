@@ -1,13 +1,14 @@
 /* Oathbound service worker: offline app shell.
    Keep VERSION equal to OB.BUILD in js/app.js. Change both on every release. */
-const VERSION = 'ob-2026-11-27.hf6';
-const ASSETS = '?v=2026-11-27.hf6';
+const VERSION = 'ob-2026-11-28.nt2';
+const ASSETS = '?v=2026-11-28.nt2';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
-  'js/data.js', 'js/assets-data.js', 'js/core.js', 'js/engine.js', 'js/icons.js', 'js/ui.js',
+  'js/data.js', 'js/assets-data.js', 'js/data-nocturne.js', 'js/data-nocturne-oracles.js', 'js/systems.js',
+  'js/core.js', 'js/engine.js', 'js/icons.js', 'js/ui.js',
   'js/view-character.js', 'js/view-challenges.js', 'js/view-campaign.js', 'js/view-guide.js',
   'js/view-moves.js', 'js/view-oracles.js', 'js/view-log.js', 'js/drawer.js', 'js/dice3d.js', 'js/app.js',
-  'assets/vendor/three-dice.js', 'assets/map.jpg',
+  'assets/vendor/three-dice.js', 'assets/map.jpg', 'assets/vesper-map.svg',
   'assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/icons/maskable-512.png', 'assets/icons/apple-touch-icon.png',
   'assets/fonts/archivo-black-latin-400-normal.woff2',
   'assets/fonts/barlow-condensed-latin-600-normal.woff2', 'assets/fonts/barlow-condensed-latin-700-normal.woff2',

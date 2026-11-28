@@ -12,21 +12,39 @@
   OB.slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   OB.sgn = n => (n > 0 ? '+' + n : String(n));
 
-  /* Source books in PDF. Served from the site itself (/output/pdf/...). */
-  OB.RULEBOOKS = [
-    {
-      href: 'output/pdf/Oathbound_Core_Rulebook.pdf',
-      title: 'Core Rulebook',
-      note: 'Classes, paths, heritages, upbringings, moves and the Amarin setting. The whole book.'
-    },
-    {
-      href: 'output/pdf/Waystone_Oathbound_Reference.pdf',
-      title: 'Waystone Reference',
-      note: 'Oracle tables for the Waystone, with foes, turning points and setting notes.'
-    }
-  ];
+  /* Source books in PDF, per system. Served from the site itself (/output/pdf/...). */
+  OB.RULEBOOKS_BY = {
+    waystone: [
+      {
+        href: 'output/pdf/Oathbound_Core_Rulebook.pdf',
+        title: 'Core Rulebook',
+        note: 'Classes, paths, heritages, upbringings, moves and the Amarin setting. The whole book.'
+      },
+      {
+        href: 'output/pdf/Waystone_Oathbound_Reference.pdf',
+        title: 'Waystone Reference',
+        note: 'Oracle tables for the Waystone, with foes, turning points and setting notes.'
+      }
+    ],
+    nocturne: [
+      {
+        href: 'output/pdf/Oathbound_Nocturne_Core_Rulebook.pdf',
+        title: 'Nocturne Core Rulebook',
+        note: 'Roles, bloodlines, backgrounds, moves and the city of Vesper, 1936. The whole book.'
+      },
+      {
+        href: 'output/pdf/Nocturne_Oathbound_Reference.pdf',
+        title: 'Nocturne Reference',
+        note: 'Oracle tables for Nocturne, with foes, turning points and setting notes.'
+      }
+    ]
+  };
+  OB.rulebooks = function () {
+    const id = OB.activeSystemId ? OB.activeSystemId() : 'waystone';
+    return OB.RULEBOOKS_BY[id] || OB.RULEBOOKS_BY.waystone;
+  };
   OB.rulebookLinks = function (label) {
-    return '<div class="row gap wrap">' + OB.RULEBOOKS.map(r =>
+    return '<div class="row gap wrap">' + OB.rulebooks().map(r =>
       `<a class="btn sm" href="${r.href}" target="_blank" rel="noopener" download>${OB.icon('download')}${OB.esc(label || ('Download the ' + r.title))}</a>`
     ).join('') + '</div>';
   };
@@ -63,12 +81,16 @@
   };
 
   /* ---------- character model ---------- */
-  OB.newChar = function () {
+  OB.newChar = function (systemId) {
+    const sysId = OB.systemId ? OB.systemId(systemId || OB.defaultSystemId()) : 'waystone';
     return {
       id: OB.uid('c'),
       created: Date.now(),
+      system: sysId,
       name: '', concept: '', pronouns: '', portrait: '', epithet: '',
-      campaignName: '', campaignNotes: '', region: 'The Crownlands', factions: [], hexes: {},
+      campaignName: '', campaignNotes: '',
+      region: (OB.defaultRegionFor ? OB.defaultRegionFor(sysId) : 'The Crownlands'),
+      factions: [], hexes: {},
       heritage: '', upbringing: '', cls: '', path: '',
       extraPaths: [],            // paths gained by Ascend: [{cls, path}]
       stats: { agility: 0, strength: 0, heart: 0, presence: 0, insight: 0 },
@@ -91,8 +113,10 @@
   };
 
   OB.normalize = function (c) {
-    const base = OB.newChar();
+    const sysId = OB.systemId ? OB.systemId(c && c.system) : 'waystone';
+    const base = OB.newChar(sysId);
     const out = Object.assign({}, base, c || {});
+    out.system = sysId;
     const saved = (c && c.stats) || {};
     out.stats = Object.assign({}, base.stats, saved);
     // Finesse was replaced by Heart (constitution). Existing sheets keep their value in the new slot.
@@ -101,6 +125,7 @@
     out.deb = Object.assign({}, (c && c.deb) || {});
     ['extraPaths', 'bonds', 'tracks', 'assets', 'journal', 'log', 'factions'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
     if (!out.hexes || typeof out.hexes !== 'object') out.hexes = {};
+    if (OB.regionNamesFor && !OB.regionNamesFor(sysId).includes(out.region)) out.region = base.region;
     out.log.forEach(e => { delete e.hold; });
     out.factions.forEach(f => { f.id = f.id || OB.uid('f'); });
     OB.STATS.forEach(s => { out.stats[s.key] = OB.clamp(parseInt(out.stats[s.key], 10) || 0, 0, 9); });

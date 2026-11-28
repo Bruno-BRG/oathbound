@@ -389,13 +389,15 @@
     if (!info) return null;
     const cards = OB.PATH_CARDS[path];
     const tierName = OB.PATH_TIERS[idx];
+    const role = OB.pathRole ? OB.pathRole(cls, path) : path;
+    const pathLine = role && role !== path ? path + ' · ' + role : path;
     let proto;
     if (cards && cards[idx] && cards[idx].name) {
       const k = cards[idx];
       proto = {
         type: 'path',
         name: k.name,
-        sub: `${path} · ${tierName}${k.spell ? ' · Spell' : ''}${k.source ? ' · ' + k.source : ''}`,
+        sub: `${pathLine} · ${tierName}${k.spell ? ' · Spell' : ''}${k.source ? ' · ' + k.source : ''}`,
         tier: idx + 1,
         text: k.text || '',
         companion: !!k.companion,
@@ -405,7 +407,7 @@
       };
     } else {
       const nm = idx === 0 ? (info.foundations[path] || tierName) : '';
-      proto = { type: 'path', name: nm, sub: `${path} · ${tierName}`, tier: idx + 1, text: info.paths[path] && idx === 0 ? info.paths[path] : '', abilities: [{ text: '', on: true }, { text: '', on: false }, { text: '', on: false }] };
+      proto = { type: 'path', name: nm, sub: `${pathLine} · ${tierName}`, tier: idx + 1, text: info.paths[path] && idx === 0 ? info.paths[path] : '', abilities: [{ text: '', on: true }, { text: '', on: false }, { text: '', on: false }] };
     }
     proto.path = path; proto.cls = cls; proto.pathIdx = idx;
     return OB.addAsset(proto);
@@ -422,7 +424,7 @@
     if (cls && OB.CLASS_INFO[cls]) {
       const info = OB.CLASS_INFO[cls];
       OB.addAsset({
-        type: 'class', cls, name: cls + ' (class card)', sub: `${info.paths ? Object.keys(info.paths).join(' & ') : ''} paths · max focus +${OB.CLASS[cls].focus}`, auto: true, text: info.blurb,
+        type: 'class', cls, name: OB.classRole(cls) + ' (' + OB.term('classRole').toLowerCase() + ' card)', sub: `${info.paths ? Object.keys(info.paths).join(' & ') : ''} paths · max focus +${OB.CLASS[cls].focus}`, auto: true, text: info.blurb,
         abilities: info.abilities.map((a, i) => ({ name: a[0], text: a[1], on: i === 0 }))
       });
       c.assets.unshift(c.assets.pop());   // class card first

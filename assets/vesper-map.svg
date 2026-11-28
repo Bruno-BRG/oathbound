@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 960" role="img" aria-labelledby="title desc">
+  <title id="title">Vesper and the Estuary, 1936</title>
+  <desc id="desc">A rain-dark city map showing the Docks, Brass Quarter, Neon Row, Old Quarter, University Heights, Hillcrest, the Undercity, the Estuary, and the Drowned Colony across the harbor.</desc>
+  <defs>
+    <linearGradient id="land" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1c2422"/>
+      <stop offset="1" stop-color="#141a19"/>
+    </linearGradient>
+    <linearGradient id="harbor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1719"/>
+      <stop offset="1" stop-color="#071012"/>
+    </linearGradient>
+    <pattern id="waterlines" width="46" height="18" patternUnits="userSpaceOnUse">
+      <path d="M0 12 Q11 7 23 12 T46 12" fill="none" stroke="#6d8d86" stroke-width=".8" opacity=".22"/>
+    </pattern>
+    <pattern id="citygrid" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
+      <path d="M0 0H34M0 0V34" fill="none" stroke="#b9a77e" stroke-width=".45" opacity=".11"/>
+    </pattern>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#c2b38e" stroke-width=".8" opacity=".25"/>
+    </pattern>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix in="noise" type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".055"/></feComponentTransfer>
+    </filter>
+    <filter id="glow"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+
+  <rect width="1400" height="960" fill="#0d1212"/>
+  <rect x="10" y="10" width="1380" height="940" fill="none" stroke="#b7a47c" stroke-width="1" opacity=".5"/>
+  <rect x="19" y="19" width="1362" height="922" fill="none" stroke="#b7a47c" stroke-width=".5" opacity=".28"/>
+
+  <!-- Harbor and river -->
+  <path d="M1110 300 C1190 335 1238 410 1260 510 C1290 640 1250 760 1188 820 C1125 880 1005 900 890 886 C800 875 745 842 710 800 C660 742 638 662 678 596 C712 540 780 505 820 448 C862 388 945 320 1010 300 Z" fill="url(#harbor)"/>
+  <path d="M1110 300 C1190 335 1238 410 1260 510 C1290 640 1250 760 1188 820 C1125 880 1005 900 890 886 C800 875 745 842 710 800 C660 742 638 662 678 596 C712 540 780 505 820 448 C862 388 945 320 1010 300 Z" fill="url(#waterlines)"/>
+  <path d="M270 70 C330 160 362 235 340 310 C318 384 330 452 404 520 C466 578 510 638 545 720 C566 770 602 838 682 914" fill="none" stroke="#122325" stroke-width="54" stroke-linecap="round" opacity=".92"/>
+  <path d="M270 70 C330 160 362 235 340 310 C318 384 330 452 404 520 C466 578 510 638 545 720 C566 770 602 838 682 914" fill="none" stroke="#6d8d86" stroke-width="1" opacity=".26"/>
+  <path d="M296 68 C356 158 388 235 366 310 C344 386 356 446 428 512 C490 570 534 632 569 714 C590 764 626 830 706 906" fill="none" stroke="#6d8d86" stroke-width=".8" opacity=".18"/>
+
+  <!-- Landmass and district shapes -->
+  <path d="M150 180 L510 108 L760 94 L1060 118 L1210 230 L1240 470 C1248 548 1218 600 1168 628 C1120 654 1072 664 1035 706 C994 754 890 800 780 770 C690 746 626 700 586 630 C552 570 488 538 430 512 C362 480 296 446 252 392 C206 336 168 280 150 180 Z" fill="url(#land)" stroke="#c0ad83" stroke-width="1.6" opacity=".98"/>
+  <path d="M150 180 L510 108 L760 94 L1060 118 L1210 230 L1240 470 C1248 548 1218 600 1168 628 C1120 654 1072 664 1035 706 C994 754 890 800 780 770 C690 746 626 700 586 630 C552 570 488 538 430 512 C362 480 296 446 252 392 C206 336 168 280 150 180 Z" fill="url(#citygrid)"/>
+
+  <!-- district polygons -->
+  <g fill="none" stroke="#c9b78b" stroke-width="1.2" opacity=".55">
+    <path d="M170 300 L280 210 L450 230 L472 390 L366 474 L214 448 Z" fill="#202824" fill-opacity=".6"/>
+    <path d="M480 142 L706 120 L760 236 L626 306 L474 270 Z" fill="#212a26" fill-opacity=".55"/>
+    <path d="M780 126 L1042 140 L1130 250 L1090 338 L836 318 L774 238 Z" fill="#222b27" fill-opacity=".5"/>
+    <path d="M414 398 L596 354 L738 410 L730 558 L578 606 L440 552 Z" fill="#232d28" fill-opacity=".55"/>
+    <path d="M600 316 L786 304 L858 382 L828 498 L690 512 L610 444 Z" fill="#202925" fill-opacity=".55"/>
+    <path d="M190 534 L404 506 L520 568 L542 700 L412 780 L224 736 Z" fill="#1f2824" fill-opacity=".6"/>
+    <path d="M1050 370 L1146 356 L1202 446 L1190 566 L1082 610 L1014 526 Z" fill="#212b27" fill-opacity=".52"/>
+    <path d="M1080 662 L1174 638 L1230 706 L1208 804 L1112 818 L1058 752 Z" fill="#1d2724" fill-opacity=".52"/>
+    <ellipse cx="650" cy="632" rx="130" ry="78" fill="#141b19" fill-opacity=".8" stroke-dasharray="8 6"/>
+  </g>
+
+  <!-- roads and rail -->
+  <g fill="none" stroke="#cbb88d" stroke-linecap="round">
+    <path d="M190 714 C350 620 470 512 626 430 C770 354 942 294 1100 260" stroke-width="2.2" opacity=".52"/>
+    <path d="M268 190 C380 320 450 436 524 574 C578 674 628 748 700 806" stroke-width="1.8" opacity=".42"/>
+    <path d="M478 150 C560 236 612 320 660 402 C706 482 780 546 892 590" stroke-width="1.4" opacity=".34"/>
+    <path d="M840 190 C800 284 780 380 804 474 C826 562 870 636 940 694" stroke-width="1.3" opacity=".3"/>
+    <path d="M214 448 C332 464 436 486 548 548 C640 600 732 632 832 648" stroke-width="1" opacity=".27"/>
+    <path d="M240 780 C388 710 526 660 668 640 C814 618 966 620 1136 668" stroke-width="4" opacity=".42"/>
+    <path d="M240 788 C388 718 526 668 668 648 C814 626 966 628 1136 676" stroke-width="1" stroke-dasharray="10 7" opacity=".72"/>
+  </g>
+
+  <!-- piers -->
+  <g stroke="#b59f73" stroke-width="2" opacity=".65">
+    <path d="M656 760 L640 806"/><path d="M682 770 L674 820"/><path d="M712 778 L716 828"/>
+    <path d="M748 784 L766 830"/><path d="M790 790 L820 832"/><path d="M830 792 L868 830"/>
+  </g>
+
+  <!-- drowned colony -->
+  <g opacity=".66">
+    <circle cx="1002" cy="788" r="84" fill="none" stroke="#7b9b92" stroke-width="1" stroke-dasharray="4 6"/>
+    <circle cx="1002" cy="788" r="55" fill="none" stroke="#7b9b92" stroke-width=".8" stroke-dasharray="2 7"/>
+    <path d="M960 760 L986 742 L1020 750 L1044 776 L1030 808 L994 824 L962 802 Z" fill="none" stroke="#b9a77e" stroke-width="1.1"/>
+    <path d="M980 780 L1000 766 L1022 778 L1014 798 L990 800 Z" fill="#0b1719" stroke="#b9a77e" stroke-width=".8"/>
+  </g>
+
+  <!-- subtle thing in the harbor -->
+  <g transform="translate(1120 748)" fill="none" stroke="#8aa49c" stroke-width=".9" opacity=".28">
+    <path d="M0 0 C-22 -28 -18 -64 4 -82 C30 -104 66 -92 76 -66 C88 -34 60 -8 34 -4"/>
+    <path d="M14 4 C-2 -18 0 -40 12 -56 M28 2 C16 -10 14 -28 22 -42 M40 -2 C36 -14 40 -26 50 -34"/>
+    <circle cx="30" cy="-30" r="3" fill="#8aa49c"/>
+  </g>
+
+  <!-- labels -->
+  <g font-family="Georgia, 'Times New Roman', serif" fill="#d8cba9">
+    <text x="58" y="82" font-size="52" letter-spacing="10" font-weight="bold">VESPER</text>
+    <text x="62" y="108" font-size="14" letter-spacing="4" fill="#a7a18e">AND THE ESTUARY · 1936</text>
+
+    <text x="298" y="338" font-size="20" letter-spacing="3" text-anchor="middle">OLD QUARTER</text>
+    <text x="604" y="215" font-size="20" letter-spacing="3" text-anchor="middle">UNIVERSITY HEIGHTS</text>
+    <text x="944" y="222" font-size="20" letter-spacing="3" text-anchor="middle">HILLCREST</text>
+    <text x="570" y="484" font-size="20" letter-spacing="3" text-anchor="middle">BRASS QUARTER</text>
+    <text x="738" y="370" font-size="18" letter-spacing="3" text-anchor="middle">NEON ROW</text>
+    <text x="362" y="650" font-size="21" letter-spacing="3" text-anchor="middle">THE DOCKS</text>
+    <text x="1118" y="492" font-size="17" letter-spacing="2" text-anchor="middle">ESTUARY</text>
+    <text x="1004" y="884" font-size="15" letter-spacing="2" text-anchor="middle" fill="#9db3aa">THE DROWNED COLONY</text>
+    <text x="650" y="636" font-size="13" letter-spacing="2" text-anchor="middle" fill="#b7a77e" opacity=".9">THE UNDERCITY</text>
+
+    <text x="1070" y="676" font-size="10" letter-spacing="2" fill="#a7a18e">FERRY LANDING</text>
+    <text x="594" y="810" font-size="10" letter-spacing="2" fill="#a7a18e">PIER THREE</text>
+    <text x="840" y="330" font-size="10" letter-spacing="2" fill="#a7a18e">VSPR TOWER</text>
+    <text x="238" y="222" font-size="10" letter-spacing="2" fill="#a7a18e">SAINT IVES</text>
+    <text x="1006" y="142" font-size="10" letter-spacing="2" fill="#a7a18e">HILLCREST ASYLUM</text>
+    <text x="1142" y="356" font-size="10" letter-spacing="2" fill="#a7a18e">LOWMARSH</text>
+  </g>
+
+  <!-- key -->
+  <g transform="translate(64 804)" font-family="Georgia, 'Times New Roman', serif" fill="#bdb092">
+    <rect x="-10" y="-24" width="248" height="122" fill="#0b1010" fill-opacity=".72" stroke="#8d8165" stroke-width=".8"/>
+    <text x="0" y="0" font-size="11" letter-spacing="2" fill="#d8cba9">KEY</text>
+    <path d="M0 22 H28" stroke="#cbb88d" stroke-width="2"/><text x="38" y="26" font-size="11">Streetcar / road</text>
+    <path d="M0 48 H28" stroke="#cbb88d" stroke-width="4"/><path d="M0 52 H28" stroke="#cbb88d" stroke-width="1" stroke-dasharray="5 4"/><text x="38" y="53" font-size="11">Freight rail</text>
+    <path d="M0 74 H28" stroke="#8d8165" stroke-width="1" stroke-dasharray="4 4"/><text x="38" y="79" font-size="11">District line</text>
+    <path d="M0 98 H28" stroke="#6d8d86" stroke-width="1"/><text x="38" y="103" font-size="11">Tidal water</text>
+  </g>
+
+  <!-- scale and compass -->
+  <g transform="translate(1112 78)" font-family="Georgia, serif" fill="#bdb092">
+    <circle cx="52" cy="52" r="44" fill="none" stroke="#b7a47c" stroke-width="1" opacity=".8"/>
+    <path d="M52 10 L60 46 L88 52 L60 58 L52 94 L44 58 L16 52 L44 46 Z" fill="#b7a47c" opacity=".72"/>
+    <text x="52" y="6" font-size="11" text-anchor="middle">N</text>
+    <text x="52" y="112" font-size="9" text-anchor="middle" letter-spacing="2">TRUE NORTH</text>
+  </g>
+  <g transform="translate(1112 842)" font-family="Georgia, serif" fill="#bdb092">
+    <path d="M0 0 H132" stroke="#b7a47c" stroke-width="1"/>
+    <path d="M0 -5 V5 M44 -5 V5 M88 -5 V5 M132 -5 V5" stroke="#b7a47c" stroke-width="1"/>
+    <text x="0" y="20" font-size="9" letter-spacing="1">0</text><text x="38" y="20" font-size="9" letter-spacing="1">1</text><text x="82" y="20" font-size="9" letter-spacing="1">2 MI</text><text x="122" y="20" font-size="9" letter-spacing="1">3</text>
+  </g>
+
+  <rect width="1400" height="960" filter="url(#grain)" opacity=".8" pointer-events="none"/>
+</svg>

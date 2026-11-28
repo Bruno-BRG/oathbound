@@ -45,7 +45,10 @@
     pinOff: '<path d="M9 3.5h6l-1 5.5 3 3.5H7l3-3.5z"/><path d="M12 12.5v8M3.5 3.5l17 17"/>',
     map: '<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
     print: '<path d="M7 8V3.5h10V8"/><rect x="3.5" y="8" width="17" height="8.5" rx="1.5"/><path d="M7 13.5h10v7H7z"/>',
-    book: '<path d="M4 4.5c2.6-.8 5.2-.6 8 1.2 2.8-1.8 5.4-2 8-1.2V19c-2.6-.8-5.2-.6-8 1.2-2.8-1.8-5.4-2-8-1.2z"/><path d="M12 5.7v14.2"/>'
+    book: '<path d="M4 4.5c2.6-.8 5.2-.6 8 1.2 2.8-1.8 5.4-2 8-1.2V19c-2.6-.8-5.2-.6-8 1.2-2.8-1.8-5.4-2-8-1.2z"/><path d="M12 5.7v14.2"/>',
+    moon: '<path d="M20.4 14.8A8.6 8.6 0 019.2 3.6 8.7 8.7 0 1020.4 14.8z"/><path d="M17.5 4.2v3M16 5.7h3M19.8 8.8v1.7M19 9.6h1.6"/>',
+    radio: '<rect x="3.5" y="8" width="17" height="11" rx="1.5"/><path d="M8.5 8V4.5l8 2M7.5 12.2h4M7.5 15.4h2.5"/><circle cx="16.4" cy="13.8" r="2.1"/>',
+    layers: '<path d="M12 3.2l8.5 4.7-8.5 4.7-8.5-4.7z"/><path d="M3.5 12l8.5 4.7 8.5-4.7M3.5 16.4l8.5 4.7 8.5-4.7"/>'
   };
   OB.icon = (name, cls) => `<svg class="ico ${cls || ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
   OB.ICON_NAMES = Object.keys(P);

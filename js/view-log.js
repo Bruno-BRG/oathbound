@@ -72,7 +72,7 @@
         }
       }
     }
-    if (m.oracle === 'miscast' && e.hit === 0) out.push(`<button type="button" class="fx" data-act="rollOracle" data-key="miscast">Roll Miscast</button>`);
+    if (m.oracle === 'miscast' && e.hit === 0) out.push(`<button type="button" class="fx" data-act="rollOracle" data-key="miscast">Roll ${OB.oracleName ? OB.oracleName('miscast', 'Miscast') : 'Miscast'}</button>`);
     if (m.oracle !== 'price' && e.hit === 0 && e.kind === 'action' && m.name !== 'Pay the Price' && m.miss && /Pay the Price/.test(m.miss)) out.push(`<button type="button" class="fx" data-act="rollOracle" data-key="price">Roll Pay the Price</button>`);
     return out.join('');
   }

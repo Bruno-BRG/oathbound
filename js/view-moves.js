@@ -91,7 +91,7 @@
         <p class="muted small">Travel rank: moderate distance = troublesome; long or rough = dangerous; region to region = formidable; several regions = extreme; end to end = epic.</p>`);
     }
     if (m.oracle === 'miscast') {
-      out.push(`<div class="rollrow"><button type="button" class="rollbtn" data-act="rollOracle" data-key="miscast"><span>Roll Miscast</span></button></div>`);
+      out.push(`<div class="rollrow"><button type="button" class="rollbtn" data-act="rollOracle" data-key="miscast"><span>Roll ${E(OB.oracleName ? OB.oracleName('miscast', 'Miscast') : 'Miscast')}</span></button></div>`);
     }
     return out.join('');
   }
@@ -107,7 +107,7 @@
     const table = m.table ? `<details class="acc"><summary>${E(m.tableName)} (d100)</summary><div class="acc-body"><table class="otable">${m.table.map((r, i) => `<tr><td class="n">${i ? m.table[i - 1][0] + 1 : 1}–${r[0]}</td><td>${OB.md(r[1]).replace(/^<p>|<\/p>$/g, '')}</td></tr>`).join('')}</table>
       <button type="button" class="btn small" data-act="rollTableData" data-move="${E(m.name)}">Roll this table</button></div></details>` : '';
     return `<details class="move cat-${m.cat}" id="mv-${OB.slug(m.name)}" data-key="${E(key)}" ${open ? 'open' : ''}>
-      <summary><span class="mtitle"><span class="mname">${E(m.name)}</span><span class="msrc">Oathbound Waystone · ${OB.cap(m.cat)} moves</span></span>${badge}</summary>
+      <summary><span class="mtitle"><span class="mname">${E(m.name)}</span><span class="msrc">Oathbound ${E(OB.system().subtitle)} · ${OB.cap(m.cat)} moves</span></span>${badge}</summary>
       <div class="move-body">
         <p class="trigger"><strong>When</strong> ${OB.md(m.trigger).replace(/^<p>/, '').replace(/<\/p>$/, '')}</p>
         ${widget(m, c)}

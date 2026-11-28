@@ -28,16 +28,16 @@
     const her = OB.HERITAGES.find(h => h.key === c.heritage);
     const up = OB.UPBRINGINGS.find(u => u.key === c.upbringing);
     if (!her && !up) {
-      return '<p class="muted small lineage-empty">Choose a heritage (race) and upbringing above to display their abilities.</p>';
+      return `<p class="muted small lineage-empty">Choose a ${E(OB.term('heritage').toLowerCase())} and ${E(OB.term('upbringing').toLowerCase())} above to display their abilities.</p>`;
     }
     return `<div class="lineage-box">
       ${her ? `<div class="lin-group">
-        <div class="lin-h"><span>Heritage — ${E(her.key)}</span><span class="muted small"><em>${E(her.tags)}</em></span></div>
+        <div class="lin-h"><span>${E(OB.term('heritage'))} — ${E(her.key)}</span><span class="muted small"><em>${E(her.tags)}</em></span></div>
         <div class="lin-item"><span class="lin-k">Starting ability</span><div><strong>${E(her.ability[0])}.</strong> ${E(her.ability[1])}</div></div>
         <div class="lin-item ${c.legacyAwakened ? 'on' : ''}"><span class="lin-k">Legacy ability <span class="lin-tag ${c.legacyAwakened ? 'on' : ''}">${c.legacyAwakened ? 'Awakened' : 'Unlocks on Ascend'}</span></span><div><strong>${E(her.legacy[0])}.</strong> ${E(her.legacy[1])}</div></div>
       </div>` : ''}
       ${up ? `<div class="lin-group">
-        <div class="lin-h"><span>Upbringing — ${E(up.key)}</span><span class="muted small"><em>${E(up.tags)}</em></span></div>
+        <div class="lin-h"><span>${E(OB.term('upbringing'))} — ${E(up.key)}</span><span class="muted small"><em>${E(up.tags)}</em></span></div>
         <div class="lin-item"><span class="lin-k">Upbringing ability</span><div><strong>${E(up.ability[0])}.</strong> ${E(up.ability[1])}</div></div>
       </div>` : ''}
     </div>`;
@@ -56,10 +56,10 @@
         <label class="fl">Concept${F.text('concept', c.concept, { ph: 'History, hopes, flaws', label: 'Concept' })}</label>
       </div>
       <div class="chars" role="group" aria-label="Characteristics">
-        <label class="fl">Heritage (race)${F.sel('heritage', c.heritage, OB.HERITAGES.map(h => h.key), { label: 'Heritage (race)' })}</label>
-        <label class="fl">Upbringing${F.sel('upbringing', c.upbringing, OB.UPBRINGINGS.map(u => u.key), { label: 'Upbringing' })}</label>
-        <label class="fl">Class${F.sel('cls', c.cls, OB.CLASSES.map(x => x.key), { hook: 'class', label: 'Class' })}</label>
-        <label class="fl">Path${F.sel('path', c.path, paths, { hook: 'path', blank: cls ? '— choose —' : 'Choose a class first', label: 'Path' })}</label>
+        <label class="fl">${E(OB.term('heritage'))}${F.sel('heritage', c.heritage, OB.HERITAGES.map(h => ({ v: h.key, l: h.key + (OB.heritageRole(h.key) !== h.key ? ' · ' + OB.heritageRole(h.key) : '') })), { label: OB.term('heritage') })}</label>
+        <label class="fl">${E(OB.term('upbringing'))}${F.sel('upbringing', c.upbringing, OB.UPBRINGINGS.map(u => ({ v: u.key, l: u.key + (OB.upbringingRole(u.key) !== u.key ? ' · ' + OB.upbringingRole(u.key) : '') })), { label: OB.term('upbringing') })}</label>
+        <label class="fl">${E(OB.term('classRole'))}${F.sel('cls', c.cls, OB.CLASSES.map(x => ({ v: x.key, l: x.key + (OB.classRole(x.key) !== x.key ? ' · ' + OB.classRole(x.key) : '') })), { hook: 'class', label: OB.term('classRole') })}</label>
+        <label class="fl">Path${F.sel('path', c.path, paths.map(p => ({ v: p, l: p + (cls && OB.pathRole(c.cls, p) !== p ? ' · ' + OB.pathRole(c.cls, p) : '') })), { hook: 'path', blank: cls ? '— choose —' : 'Choose a class first', label: 'Path' })}</label>
       </div>
       ${lineageBox(c)}
       ${c.extraPaths.length ? `<p class="muted small">Other paths walked: ${c.extraPaths.map(p => `${E(p.path)} (${E(p.cls)})`).join(', ')}</p>` : ''}
@@ -92,7 +92,7 @@
         <button type="button" class="sv" data-act="rollStat" data-k="${s.key}" title="Roll +${s.name.toLowerCase()}" aria-label="Roll ${s.name}">${c.stats[s.key]}</button>
         <span class="sctl"><button type="button" class="step" data-act="stat" data-k="${s.key}" data-d="-1" aria-label="Lower ${s.name}">−</button><button type="button" class="step" data-act="stat" data-k="${s.key}" data-d="1" aria-label="Raise ${s.name}">+</button></span>
       </div>`).join('')}</div>
-      <p class="muted small">${c.cls ? `Suggested for ${E(c.cls)}: ${E(OB.CLASS[c.cls].suggest)}.` : 'Arrange +3, +2, +2, +1, +1 at creation.'} Click a number to roll it.</p></section>`;
+      <p class="muted small">${c.cls ? `Suggested for ${E(OB.classRole(c.cls))}: ${E(OB.CLASS[c.cls].suggest)}.` : 'Arrange +3, +2, +2, +1, +1 at creation.'} Click a number to roll it.</p></section>`;
   }
 
   /* ---------- gear & notes ---------- */
@@ -156,12 +156,13 @@
 
   function assetCard(a) {
     const nOn = a.abilities.filter(x => x.on).length;
+    const typeLabel = a.type === 'class' ? OB.term('classRole') + ' card' : (TYPE_NAME[a.type] || 'Asset');
     return `<article class="asset type-${a.type}" data-asset="${a.id}">
       <header class="asset-h">
         <div class="hexes" aria-label="Abilities">${a.abilities.map((ab, i) => `<button type="button" class="hexbtn ${ab.on ? 'on' : ''}" data-act="toggleAbility" data-id="${a.id}" data-i="${i}" aria-pressed="${!!ab.on}" aria-label="Ability ${i + 1}"></button>`).join('')}</div>
         <div class="asset-t">${F.text(`assets#${a.id}.name`, a.name, { ph: 'Asset name', cls: 'asset-name', label: 'Asset name' })}</div>
         <button type="button" class="ib sm" data-act="delAsset" data-id="${a.id}" aria-label="Remove asset">${OB.icon('trash')}</button>
-        <span class="asset-k">${TYPE_NAME[a.type] || 'Asset'}${a.cls ? ` · ${E(a.cls)}` : ''}${a.tier && a.type === 'path' ? ` · tier ${a.tier}` : ''}</span>
+        <span class="asset-k">${E(typeLabel)}${a.cls ? ` · ${E(a.cls)}` : ''}${a.tier && a.type === 'path' ? ` · tier ${a.tier}` : ''}</span>
       </header>
       ${F.area(`assets#${a.id}.sub`, a.sub || '', { rows: 1, ph: 'Type line (e.g. Evoker · Foundation · Spell)', cls: 'asset-sub', label: 'Type line' })}
       ${F.area(`assets#${a.id}.text`, a.text || '', { rows: 2, ph: 'Description', cls: 'asset-text', label: 'Description' })}
@@ -185,7 +186,7 @@
     if (!paths.length) return '';
     return `<div class="paths-panel">
       <p class="muted small">Each path has three cards: Foundation (tier 1), Specialization (tier 2), Mastery (tier 3). Adding a path card costs 3 XP.</p>
-      ${paths.map(p => `<div class="path-row"><div><strong>${E(p.path)}</strong> <span class="muted small">${E(p.cls)} path</span><div class="muted small">${E((OB.CLASS_INFO[p.cls].paths[p.path]) || '')}</div></div>
+      ${paths.map(p => `<div class="path-row"><div><strong>${E(p.path)}</strong> <span class="muted small">${E(OB.system().subtitle)} · ${E(OB.classRole(p.cls))} path${OB.pathRole(p.cls, p.path) !== p.path ? ' · ' + E(OB.pathRole(p.cls, p.path)) : ''}</span><div class="muted small">${E((OB.CLASS_INFO[p.cls].paths[p.path]) || '')}</div></div>
         <div class="row gap wrap">${OB.PATH_TIERS.map((tn, i) => {
           const block = OB.pathCardBlock(c, p.cls, p.path, i);
           const have = block === 'Already on your sheet';
@@ -199,19 +200,20 @@
 
   function assets(c) {
     const info = OB.CLASS_INFO[c.cls];
-    const classQ = info ? `<details class="more" data-key="classq" ${OB.ui.open.classq ? 'open' : ''}><summary>${E(c.cls)} — questions and oath seeds</summary>
+    const classQ = info ? `<details class="more" data-key="classq" ${OB.ui.open.classq ? 'open' : ''}><summary>${E(c.cls)}${OB.classRole(c.cls) !== c.cls ? ' · ' + E(OB.classRole(c.cls)) : ''} — questions and oath seeds</summary>
       <h5>Background questions</h5><ul>${info.bg.map(q => `<li>${E(q)}</li>`).join('')}</ul>
       <h5>Bond questions</h5><ul>${info.bond.map(q => `<li>${E(q)}</li>`).join('')}</ul>
       <h5>Oath seeds (d6)</h5><ol>${info.seeds.map(q => `<li>${E(q)}</li>`).join('')}</ol></details>` : '';
     const body = `<p class="muted small">XP available: <strong>${OB.xpAvail(c)}</strong></p>
       ${pathPanel(c)}
-      <div class="asset-list">${c.assets.map(assetCard).join('') || '<p class="muted empty">No assets yet. Choose a class, or add a talent or companion.</p>'}</div>
+      <div class="asset-list">${c.assets.map(assetCard).join('') || `<p class="muted empty">No assets yet. Choose a ${E(OB.term('classRole').toLowerCase())}, or add a talent or companion.</p>`}</div>
       ${classQ}`;
     return OB.band('assets', 'Assets', OB.bandBtn('newAsset', '', 'Add asset'), body);
   }
 
   /* ---------- creation checklist ---------- */
   function creation(c) {
+    const stepsData = OB.systemContent().creationSteps || OB.CREATION_STEPS;
     const sorted = OB.STATS.map(s => c.stats[s.key]).sort((a, b) => b - a).join('');
     const bgOath = c.tracks.some(t => t.kind === 'oath' && t.bg);
     const steps = [
@@ -223,7 +225,7 @@
       !!c.gear.trim(), bgOath
     ];
     const done = steps.filter(Boolean).length;
-    const body = `<ol class="steps">${OB.CREATION_STEPS.map((s, i) => `<li class="${steps[i] ? 'done' : ''}"><span class="n">${i + 1}</span><div><strong>${E(s[0])}</strong> ${E(s[1])}</div></li>`).join('')}</ol>
+    const body = `<ol class="steps">${stepsData.map((s, i) => `<li class="${steps[i] ? 'done' : ''}"><span class="n">${i + 1}</span><div><strong>${E(s[0])}</strong> ${E(s[1])}</div></li>`).join('')}</ol>
       <div class="row gap wrap">
         <button class="btn sm" data-act="semiRandom">Semi-random setup</button>
         <button class="btn sm" data-act="newBgOath">Add background oath</button>
