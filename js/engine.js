@@ -442,11 +442,19 @@
   OB.semiRandom = function () {
     const c = OB.char();
     const best = OB.lookup(OB.SEMI.stat, rint(100));
-    const pickRow = needs => { for (;;) { const v = rint(100); const r = OB.SEMI.rows.find(x => v <= x[0]); if (r[needs]) return r; } };
-    const row = (() => { const v = rint(100); return OB.SEMI.rows.find(x => v <= x[0]); })();
-    const heritage = row[1];
-    const upbringing = row[2] || pickRow(2)[2];
-    const cls = row[3] || pickRow(3)[3];
+    const origins = OB.systemContent().origins;
+    let heritage, upbringing, cls;
+    if (origins && origins.length) {
+      heritage = origins[rint(origins.length) - 1].key;
+      upbringing = '';
+      cls = OB.CLASSES[rint(OB.CLASSES.length) - 1].key;
+    } else {
+      const pickRow = needs => { for (;;) { const v = rint(100); const r = OB.SEMI.rows.find(x => v <= x[0]); if (r[needs]) return r; } };
+      const row = (() => { const v = rint(100); return OB.SEMI.rows.find(x => v <= x[0]); })();
+      heritage = row[1];
+      upbringing = row[2] || pickRow(2)[2];
+      cls = row[3] || pickRow(3)[3];
+    }
     const info = OB.CLASS[cls];
     const path = info.paths[rint(6) <= 3 ? 0 : 1];
     // stats: best = +3, then 2,2,1,1 in the class's suggested order
@@ -460,12 +468,19 @@
     c.heritage = heritage; c.upbringing = upbringing;
     OB.applyClass(cls, path);
     if (!c.name) {
-      const nt = OB.ORACLES[OB.nameKey(heritage)];
-      if (nt) c.name = OB.lookup(nt.rows, rint(100));
+      if (origins && origins.length) {
+        const given = OB.ORACLES.n_human;
+        const fam = OB.ORACLES.n_gnome;
+        if (given && fam) c.name = OB.lookup(given.rows, rint(100)) + ' ' + OB.lookup(fam.rows, rint(100));
+      } else {
+        const nt = OB.ORACLES[OB.nameKey(heritage)];
+        if (nt) c.name = OB.lookup(nt.rows, rint(100));
+      }
     }
     c.health = c.spirit = c.supply = 5; c.momentum = 2; c.deb = {};
     c.focus = OB.maxFocus(c);
     OB.save();
-    OB.logNote(`Semi-random setup: best stat ${OB.cap(best)} (+3). ${heritage}, ${upbringing}, ${cls} (${path}).`);
+    const parts = [heritage, upbringing, origins && origins.length ? OB.classRole(cls) : cls].filter(Boolean);
+    OB.logNote(`Semi-random setup: best stat ${OB.cap(best)} (+3). ${parts.join(', ')} (${OB.pathRole(cls, path)}).`);
   };
 })(window.OB);

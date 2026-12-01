@@ -30,7 +30,9 @@
       <p>To give fate a heavier hand, roll for your best stat and for your ${E(OB.term('heritage').toLowerCase())}${OB.upbringingList().length ? ', ' + E(OB.term('upbringing').toLowerCase()) : ''}, and ${E(OB.term('classRole').toLowerCase())}. Roll 1d6 for your path: 1–3 the first path, 4–6 the second. Assign +3 to the result and place +2, +2, +1, +1 on the other stats as you like.</p>
       <div class="two-tables">
         ${table(['D100', 'Best stat (+3)'], [['1–20', 'Agility: nimble, fast, and precise'], ['21–40', 'Strength: strong, forceful, and enduring'], ['41–60', 'Heart: tough, resilient, and enduring'], ['61–80', 'Presence: willful, courageous, and charming'], ['81–100', 'Insight: smart, perceptive, and wise']])}
-        ${table(['D100', NOCTURNE() ? 'Bloodline' : 'Heritage', NOCTURNE() ? 'Background' : 'Upbringing', NOCTURNE() ? 'Role' : 'Class'], (() => { let prev = 0; return OB.SEMI.rows.map(r => { const rg = (prev + 1 === r[0] ? r[0] : (prev + 1) + '–' + r[0]); prev = r[0]; return [rg, r[1], r[2] || 'Roll again', r[3] || (r[1] === 'Forgeborn' ? 'Roll again' : 'Roll twice; choose')]; }); })())}
+        ${NOCTURNE()
+          ? table(['D10', 'Role', 'In Vesper', 'Paths'], OB.CLASSES.map((x, i) => [i + 1, x.key, E(OB.classRole(x.key)), x.paths.map(p => OB.pathRole(x.key, p)).join(', ')]))
+          : table(['D100', 'Heritage', 'Upbringing', 'Class'], (() => { let prev = 0; return OB.SEMI.rows.map(r => { const rg = (prev + 1 === r[0] ? r[0] : (prev + 1) + '–' + r[0]); prev = r[0]; return [rg, r[1], r[2] || 'Roll again', r[3] || (r[1] === 'Forgeborn' ? 'Roll again' : 'Roll twice; choose')]; }); })())}
       </div>
       <div class="row gap"><button class="btn" data-act="semiRandom">Apply semi-random setup to the current character</button></div>`;
   }
@@ -226,10 +228,9 @@
     const sectionsList = sections();
     const g = OB.systemContent().guide || {};
     const body = {
-      rulebooks: `<p>${NOCTURNE() ? 'The mechanics source is the Oathbound rulebooks. The Nocturne setting is included in this sheet, in the Vesper, Occult, and Origins sections.' : 'The whole system in PDF, served from this site. Open it online or download a copy to read offline and print.'}</p>
+      rulebooks: `<p>${NOCTURNE() ? 'The whole Nocturne edition in PDF, served from this site. Open it online or download a copy to read offline and print.' : 'The whole system in PDF, served from this site. Open it online or download a copy to read offline and print.'}</p>
         ${OB.rulebookLinks()}
-        <ul class="plain"><li><strong>Core Rulebook</strong> — ${NOCTURNE() ? 'the shared mechanics: classes, paths, heritages, upbringings, moves, and the original setting.' : 'classes, paths, heritages, upbringings, moves and the Amarin setting.'}</li>
-        <li><strong>Waystone Reference</strong> — ${NOCTURNE() ? 'the mechanical oracle structures, foes, and turning points the Nocturne tables adapt.' : 'oracle tables, foes, turning points and setting notes.'}</li></ul>
+        <ul class="plain">${OB.rulebooks().map(r => `<li><strong>${E(r.title)}</strong> — ${E(r.note)}</li>`).join('')}</ul>
         <p class="muted small">The PDFs are also linked from the menu (≡) under <em>Rulebook PDFs</em>.</p>`,
       combat: combat(), mech: mechanics(), start: gettingStarted(c), magic: magic(), amarin: amarin(), lineage: lineage(),
       credits: `${NOCTURNE() ? `<p>${E(g.creditsNote || '')}</p>` : ''}<p><strong>Design and writing:</strong> Bruno Rocha Guimarães. <strong>Based on:</strong> Ironsworn by Shawn Tomkin (ironswornrpg.com).</p>
